@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Listening Pulse — Prototype</title>
+  <link rel="stylesheet" href="style.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+  <!-- Chart.js + PapaParse (CDN) -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/papaparse@5.3.2/papaparse.min.js"></script>
+</head>
+<body>
+  <div class="container">
+    <header class="topbar">
+      <div class="title">
+        <h1>Listening Pulse <span class="muted">Prototype</span></h1>
+        <p class="subtitle">Quick compare: company scores vs industry benchmarks</p>
+      </div>
+      <div class="controls">
+        <label class="switch">
+          <input id="darkToggle" type="checkbox" />
+          <span class="slider"></span>
+        </label>
+      </div>
+    </header>
+
+    <main class="grid">
+      <aside class="panel">
+        <h2>Data & Filters</h2>
+
+        <div class="upload">
+          <label class="btn">Upload company CSV
+            <input id="fileInput" type="file" accept=".csv" />
+          </label>
+          <p class="hint">Or use the sample dataset included.</p>
+        </div>
+
+        <div class="filters">
+          <label>Age group
+            <select id="ageSelect"></select>
+          </label>
+
+          <label>Location
+            <select id="locationSelect"></select>
+          </label>
+
+          <label>Role
+            <select id="roleSelect"></select>
+          </label>
+
+          <button id="applyBtn" class="btn primary">Apply filters</button>
+          <button id="resetBtn" class="btn">Reset</button>
+        </div>
+
+        <hr/>
+        <small>Tip: upload your CSV with columns <code>age_group,location,role,Engagement,Leadership,Compensation,Wellbeing,Belonging</code>.</small>
+      </aside>
+
+      <section class="content">
+        <div class="card">
+          <canvas id="compareChart" height="140"></canvas>
+        </div>
+
+        <div class="card tablecard">
+          <h3>Scores</h3>
+          <div id="scoresTable"></div>
+        </div>
+
+        <div class="card footer">
+          <p class="muted">This is a prototype — drop in your CSV, slice by population and see where leadership should focus.</p>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

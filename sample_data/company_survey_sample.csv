@@ -1,0 +1,11 @@
+id,age_group,location,role,Engagement,Leadership,Compensation,Wellbeing,Belonging
+1,18-24,London,Individual Contributor,68,62,58,70,65
+2,25-34,London,Manager,75,72,66,73,70
+3,35-44,Manchester,Individual Contributor,62,60,55,60,58
+4,45-54,Birmingham,Senior Leader,80,78,74,76,72
+5,25-34,London,Individual Contributor,70,65,60,74,69
+6,35-44,Bristol,Manager,66,63,59,67,64
+7,18-24,Manchester,Individual Contributor,55,50,45,58,52
+8,25-34,Birmingham,Manager,77,74,70,75,71
+9,35-44,London,Senior Leader,82,80,78,81,75
+10,45-54,London,Manager,69,68,64,70,66
