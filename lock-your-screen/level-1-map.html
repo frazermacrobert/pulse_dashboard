@@ -5,7 +5,7 @@
 <style>
 /* VOICE occasion: a game level designer's floor plan, playful but precise
    IDEA the paper level map a studio pins up before building a level
-   PICTURE top-down plan of the one-floor office: zones, three routes, Gary's path, Holly's gaze
+   PICTURE top-down plan of the one-floor office: zones, three routes, Gary's path, the watcher's gaze
    COLOUR deep violet ground, butter floor, teal desks, pink/blue/orange routes, holly red and green
    TYPE Lilita One + Nunito 800
    LAYOUT title row, then the plan full width with route toggles above it; zone and route tables below */
@@ -48,11 +48,11 @@ td.n{white-space:nowrap;font-variant-numeric:tabular-nums}
 
 <section class="band"><div class="wrap">
   <h1>Level 1: the coffee run</h1>
-  <p class="lede">One floor, five zones and three ways to reach your desk. The level opens on this whole view, then the camera swoops down to follow you. Move your pointer over the plan and Holly turns to watch.</p>
+  <p class="lede">One floor, five zones and three ways to reach your desk. The level opens on this whole view, then the camera swoops down to follow you. Move your pointer over the plan and the watcher turns to follow it.</p>
 
   <div class="ctrl" role="group" aria-label="Routes to show">
     <button id="r-top" aria-pressed="true" style="background:var(--orange)">Top aisle</button>
-    <button id="r-mid" aria-pressed="true" style="background:var(--pink)">Past Holly</button>
+    <button id="r-mid" aria-pressed="true" style="background:var(--pink)">Through the middle</button>
     <button id="r-cup" aria-pressed="true" style="background:var(--teal)">Supplies shortcut</button>
     <button id="r-gary" aria-pressed="true" style="background:var(--blue)">Gary's route</button>
   </div>
@@ -67,7 +67,7 @@ td.n{white-space:nowrap;font-variant-numeric:tabular-nums}
       <li><b>Kitchen.</b> You start at the coffee machine with a full cup. Two people queue in the way, a gentle start that teaches how coffee sloshes.</li>
       <li><b>Corridor.</b> Meeting-room doors swing open, the cleaner's trolley rolls across, and the floor is wet. Fast and twitchy.</li>
       <li><b>Window run.</b> A clear breather along the glass where you see Gary outside, getting closer.</li>
-      <li><b>Open plan.</b> The route choice: the top aisle, straight past Holly, or into the dark supplies cupboard. Kev and the birthday crowd live here.</li>
+      <li><b>Open plan.</b> The route choice: the top aisle or straight through the middle. Kev, the birthday crowd and a mysterious festive watcher live here. The dark supplies cupboard is reached from the kitchen.</li>
       <li><b>Final stretch.</b> Reception and your desk. Gary comes in through the front door, so the last few seconds are a straight race.</li>
     </ol>
   </div>
@@ -80,12 +80,7 @@ td.n{white-space:nowrap;font-variant-numeric:tabular-nums}
 </div></section>
 
 <section class="band" style="padding-top:0"><div class="wrap">
-  <h2>What could Holly do?</h2>
-  <div class="holly">
-    <div class="card pick"><b>No running past Holly</b>If she sees you running, she blows her whistle and you're frozen for a second while she writes it down. The quickest route goes right past her, so you have to walk it. My pick.</div>
-    <div class="card"><b>Holly's report</b>Her clipboard keeps score: spills, slips, near misses with Gary. She reads it out on the end screen. It works on top of either other option.</div>
-    <div class="card"><b>Just watching</b>She turns to follow you everywhere and never says a word. It's funny and a bit unnerving, with no effect on play.</div>
-  </div>
+  <div class="card"><h2>The watcher</h2><p style="margin:0">A festive Easter egg for the Christmas season. She stands at the central crossroads in a red cardigan, holly sprigs in her hair and a clipboard in hand, and turns to face you wherever you go. She has no name, never speaks and has no effect on play. The holly is the only clue.</p></div>
 </div></section>
 
 <script>
@@ -97,7 +92,7 @@ const NS='http://www.w3.org/2000/svg';
 const ROUTES={
   common:[[2.5,23],[2.5,16.5],[2.5,2.5],[13,2]],
   top:{name:'Top aisle',col:'#ff7a2f',pts:[[22,4.5],[30,4.5],[31.5,11],[33.6,16.6]],risk:'Crosses reception right where Gary walks in.'},
-  mid:{name:'Past Holly',col:'#ff3d7f',pts:[[14.8,11],[20.5,9.6],[23.5,12.4],[29,12],[33.4,16.8]],risk:'Straight through the middle. Holly watches the whole way and Kev patrols the left.'},
+  mid:{name:'Through the middle',col:'#ff3d7f',pts:[[14.8,11],[20.5,9.6],[23.5,12.4],[29,12],[33.4,16.8]],risk:'Past the watcher at the crossroads, with Kev patrolling the left.'},
   cup:{name:'Supplies shortcut',col:'#18c3b0',full:[[2.5,23],[9,22.5],[11,22.5],[12.5,24.5],[16,24.5],[17,21.2],[21,21.2],[22,24.5],[26,24.5],[27,21.2],[30,21.8],[31.5,20.5],[33.4,18.8]],dark:[1,10],risk:'Skips the corridor, but it is pitch dark, you can only walk, and the crates make you zigzag.'}
 };
 const GARY=[[-1,-2],[35.5,-2],[35.5,6],[34.5,14],[32.6,16.6]];
@@ -154,13 +149,13 @@ svg+=`<polyline points="${poly(ROUTES.common)}" fill="none" stroke="#1d1442" str
 svg+=`<polyline class="rt" data-k="gary" points="${poly(GARY)}" fill="none" stroke="#3b5bff" stroke-width="6" stroke-dasharray="12 9" stroke-linejoin="round" marker-end="url(#ar)"/>`;
 svg+=`<g data-k="gary" class="rt"><circle cx="${X(-.2)}" cy="${Y(-2)}" r="14" fill="#f6c7a1" stroke="#1d1442" stroke-width="3"/><text x="${X(1)}" y="${Y(-2.9)}" font-size="16" fill="#1d1442">Gary</text></g>`;
 svg+=`<circle cx="${X(2.5)}" cy="${Y(23)}" r="13" fill="#ff3d7f" stroke="#1d1442" stroke-width="3"/><text x="${X(2.5)}" y="${Y(24.9)}" font-size="15" text-anchor="middle" fill="#1d1442">You</text>`;
-// Holly
-svg+=`<g id="holly" transform="translate(${X(22)} ${Y(11)})"><path id="cone" d="" fill="#d7263d" opacity=".16"/><circle r="${X(1.3)}" fill="#d7263d" opacity=".25"/><circle r="15" fill="#d7263d" stroke="#1d1442" stroke-width="3"/><g id="hface"><circle cx="9" cy="-4" r="3" fill="#1d1442"/><circle cx="9" cy="4" r="3" fill="#1d1442"/><rect x="12" y="-9" width="9" height="12" rx="2" fill="#fff" stroke="#1d1442" stroke-width="2"/></g>
+// The watcher
+svg+=`<g id="watcher" transform="translate(${X(22)} ${Y(11)})"><path id="cone" d="" fill="#d7263d" opacity=".16"/><circle r="${X(1.3)}" fill="#d7263d" opacity=".25"/><circle r="15" fill="#d7263d" stroke="#1d1442" stroke-width="3"/><g id="hface"><circle cx="9" cy="-4" r="3" fill="#1d1442"/><circle cx="9" cy="4" r="3" fill="#1d1442"/><rect x="12" y="-9" width="9" height="12" rx="2" fill="#fff" stroke="#1d1442" stroke-width="2"/></g>
 <path d="M-6 -15 q-8 -8 -2 -14 q4 6 2 14z M2 -15 q8 -8 2 -14 q-4 6 -2 14z" fill="#1f9d55" stroke="#1d1442" stroke-width="2"/><circle cx="-2" cy="-16" r="3.5" fill="#ff2d2d" stroke="#1d1442" stroke-width="1.5"/></g>`;
-svg+=`<text x="${X(22)}" y="${Y(13.1)}" font-size="16" text-anchor="middle" fill="#1d1442">Holly</text>`;
+svg+=``;
 plan.innerHTML=svg;
-// Holly tracks pointer, or the player marker by default
-const holly=document.getElementById('holly'),hface=document.getElementById('hface'),cone=document.getElementById('cone');
+// The watcher tracks pointer, or the player marker by default
+const watcher=document.getElementById("watcher"),hface=document.getElementById('hface'),cone=document.getElementById('cone');
 function look(ux,uy){const a=Math.atan2(uy-11,ux-22),r=X(9),s=.5;cone.setAttribute('d',`M0 0 L${Math.cos(a-s)*r} ${Math.sin(a-s)*r} A ${r} ${r} 0 0 1 ${Math.cos(a+s)*r} ${Math.sin(a+s)*r} Z`);hface.setAttribute('transform',`rotate(${a*180/Math.PI})`)}
 look(2.5,23);
 plan.addEventListener('pointermove',e=>{const pt=plan.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;const m=plan.getScreenCTM();if(!m)return;const p=pt.matrixTransform(m.inverse());look(p.x/S,p.y/S)});
