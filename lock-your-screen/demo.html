@@ -99,9 +99,22 @@ h2{font-size:2.5em}
 .foot{display:flex;gap:1em;align-items:center;flex-wrap:wrap;justify-content:center;font-size:14px}
 .foot button{font:800 14px Nunito,sans-serif;background:transparent;color:#fff;border:2px solid #fff;border-radius:8px;padding:4px 10px;cursor:pointer}
 #loading{position:absolute;inset:0;display:grid;place-items:center;font:400 2.4em "Lilita One",sans-serif;color:#fff;background:var(--bg)}
+#touch{position:absolute;inset:0;pointer-events:none}
+#joyzone{position:absolute;left:0;bottom:0;width:48%;height:75%;pointer-events:auto;touch-action:none}
+#joy{position:absolute;left:5%;bottom:8%;width:19cqw;height:19cqw;border-radius:50%;background:rgba(29,20,66,.35);border:.6cqw solid rgba(255,255,255,.8)}
+#knob{position:absolute;left:50%;top:50%;width:8cqw;height:8cqw;margin:-4cqw 0 0 -4cqw;border-radius:50%;background:#fff;border:.5cqw solid var(--ink);box-shadow:0 .5cqw 0 var(--ink)}
+#t-run{position:absolute;right:5%;bottom:9%;width:15cqw;height:15cqw;border-radius:50%;background:var(--pink);color:#fff;border:.6cqw solid var(--ink);box-shadow:0 .8cqw 0 var(--ink);font:400 3.4cqw "Lilita One",sans-serif;pointer-events:auto;touch-action:none}
+#t-run.on{transform:translateY(.6cqw);box-shadow:0 .2cqw 0 var(--ink);background:var(--orange)}
+.stage{touch-action:manipulation}
+.stage.touch .k-only{display:none}
+.stage:not(.touch) .t-only{display:none}
+#rotate{display:none;font:400 22px "Lilita One",sans-serif;color:var(--yellow);text-align:center}
+@media (pointer:coarse) and (orientation:portrait){#rotate{display:block}}
+@media (pointer:coarse) and (orientation:landscape){.foot{display:none}body{padding-block:6px}.stage{width:min(100%,calc((100svh - 14px) * 1.6))}}
 @media (prefers-reduced-motion: reduce){.notif,#ov-lock .card{animation:none}.btn:hover{transform:none}}
 </style>
 
+<div id="rotate">Turn your phone sideways to play</div>
 <div class="stage" id="stage">
   <canvas id="cv" aria-label="3D office level"></canvas>
   <div class="layer" id="world">
@@ -140,15 +153,18 @@ h2{font-size:2.5em}
       <h2>Gary's coming!</h2>
       <p style="font-size:1.1em">Get to your laptop and lock it before he sees.</p>
       <div class="ctl">
-        <span class="keys"><span class="kc">←</span><span class="kc">↑</span><span class="kc">↓</span><span class="kc">→</span></span><span>Move</span>
-        <span class="keys"><span class="kc">Space</span></span><span>Run (spills your coffee)</span>
-        <span class="keys lockkeys"></span><span>Lock it at your desk</span>
+        <span class="keys k-only"><span class="kc">←</span><span class="kc">↑</span><span class="kc">↓</span><span class="kc">→</span></span><span class="k-only">Move</span>
+        <span class="keys k-only"><span class="kc">Space</span></span><span class="k-only">Run (spills your coffee)</span>
+        <span class="keys lockkeys k-only"></span><span class="k-only">Lock it at your desk</span>
+        <span class="keys t-only"><span class="kc">Left thumb</span></span><span class="t-only">Drag to move</span>
+        <span class="keys t-only"><span class="kc">Run</span></span><span class="t-only">Hold to run (spills your coffee)</span>
+        <span class="keys t-only"><span class="kc">Side button</span></span><span class="t-only">Lock your phone at your desk</span>
       </div>
       <button class="btn" id="b-go">Go!</button>
     </div>
   </div>
   <div class="ov clear" id="ov-lock" hidden>
-    <div class="card"><h2>Lock it!</h2><div class="keys lockkeys"></div><div><button class="small" id="b-fallback" hidden>Shortcut not working?</button></div></div>
+    <div class="card"><h2>Lock it!</h2><div class="keys lockkeys k-only"></div><p class="t-only" style="font-size:1.3em;margin:.3em 0 0">Press your phone's side button.</p><div><button class="small" id="b-fallback" hidden>Shortcut not working?</button></div></div>
   </div>
   <div class="ov" id="ov-fail" hidden>
     <div class="card center" style="max-width:23em">
@@ -175,6 +191,7 @@ h2{font-size:2.5em}
     </div>
   </div>
   <div class="ov" id="ov-pause" hidden><div class="card center" style="max-width:17em"><h2>Paused</h2><button class="btn" id="b-resume">Carry on</button></div></div>
+  <div id="touch" hidden><div id="joyzone"><div id="joy"><div id="knob"></div></div></div><button id="t-run">Run</button></div>
   <div id="loading">Building the office…</div>
 </div>
 <div class="foot"><span>Level 1 demo. Best played on a laptop with a keyboard.</span><button id="b-mute">Sound on</button></div>
@@ -398,8 +415,18 @@ const RIGHT={x:Math.cos(AZ),y:-Math.sin(AZ)},UP={x:-Math.sin(AZ),y:-Math.cos(AZ)
 /* ---------- audio ---------- */
 let AC=null,muted=false;
 function audio(){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume()}catch(e){AC=null}}
+const firstGesture=()=>{audio();if(!wantTrack&&state==='title')music('menu')};addEventListener('pointerdown',firstGesture,{once:true});addEventListener('keydown',firstGesture,{once:true});
 function tone(f,d,type,when,vol,f2){if(!AC||muted)return;const t=AC.currentTime+(when||0),o=AC.createOscillator(),g=AC.createGain();o.type=type||'square';o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(vol||.05,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+d+.05)}
 const sfx={ping(){tone(1320,.12,'sine',0,.12);tone(1760,.2,'sine',.13,.12)},slip(){tone(760,.5,'sawtooth',0,.05,110)},blah(){tone(180+Math.random()*80,.07,'square',0,.035)},mash(){tone(620,.05,'square',0,.04)},free(){tone(500,.1,'square',0,.05);tone(800,.12,'square',.08,.05)},bonk(){tone(160,.15,'square',0,.06,90)},win(){[523,659,784,1047].forEach((f,i)=>tone(f,.18,'square',i*.1,.05))},fail(){[392,370,349,262].forEach((f,i)=>tone(f,i===3?.8:.3,'sawtooth',i*.33,.05))},go(){tone(440,.1,'square',0,.05);tone(880,.18,'square',.1,.05)},whoosh(){tone(300,.5,'sine',0,.04,900)}};
+
+/* ---------- music ---------- */
+const TRACKS={menu:{a:new Audio('music/menu.mp3'),v:.55,target:0},game:{a:new Audio('music/game.mp3'),v:.4,target:0}};
+Object.values(TRACKS).forEach(t=>{t.a.loop=true;t.a.preload='auto'});
+let wantTrack=null;
+function hookMusic(){if(!AC||TRACKS.menu.g)return;try{Object.values(TRACKS).forEach(t=>{t.src=AC.createMediaElementSource(t.a);t.g=AC.createGain();t.g.gain.value=0;t.src.connect(t.g);t.g.connect(AC.destination)})}catch(e){}}
+function music(name,restart){wantTrack=name;hookMusic();Object.entries(TRACKS).forEach(([k,t])=>{t.target=(k===name&&!muted)?t.v:0;if(k===name&&restart)try{t.a.currentTime=0}catch(e){}if(t.target>0&&t.a.paused){const pr=t.a.play();if(pr&&pr.catch)pr.catch(()=>{})}})}
+function musicStep(dt){Object.values(TRACKS).forEach(t=>{const tgt=state==='paused'?t.target*.25:t.target;const cur=t.g?t.g.gain.value:t.a.volume;const nv=clamp(cur+(tgt-cur)*Math.min(1,dt*2.5),0,1);if(t.g)t.g.gain.value=nv;else t.a.volume=nv;
+  if(tgt===0&&nv<.01&&!t.a.paused)t.a.pause()});try{TRACKS.game.a.playbackRate=slowmo?.85:1}catch(e){}}
 
 /* ---------- state ---------- */
 let state='title',pausedFrom='play',time=0,isMac=/Mac|iPhone|iPad/.test(navigator.platform||navigator.userAgent),usedFallback=false;
@@ -411,6 +438,19 @@ function reset(){pl={x:START.x,y:START.y,yaw:Math.PI*.75,spill:0,slip:0,inv:0,st
   setFace(P,{});setFace(G,{stache:1,brow:.1,mouth:'flat'});setFace(K,{mouth:'smile',brow:.4,blush:1});P.rotation.set(0,0,0);G.rotation.x=0;
   ['cut','smsg','b-kev','b-gary','b-me','b-pop','b-mash','edge'].forEach(id=>$(id).hidden=true);$('vig').style.opacity=0;$('dark').style.opacity=0}
 reset();
+
+/* ---------- touch controls ---------- */
+const isTouch=matchMedia('(pointer: coarse)').matches;
+if(isTouch)stage.classList.add('touch');
+const joy={on:false,x:0,y:0,id:null};let touchRun=false;
+const jz=$('joyzone'),jb=$('joy'),kn=$('knob'),tr=$('t-run');
+function joyMove(e){const r=jb.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2,R=r.width/2;let dx=(e.clientX-cx)/R,dy=(e.clientY-cy)/R;const m=Math.hypot(dx,dy);if(m>1){dx/=m;dy/=m}joy.x=dx;joy.y=dy;kn.style.transform=`translate(${dx*R*.75}px,${dy*R*.75}px)`}
+jz.addEventListener('pointerdown',e=>{e.preventDefault();joy.on=true;joy.id=e.pointerId;try{jz.setPointerCapture(e.pointerId)}catch(_){}joyMove(e)});
+jz.addEventListener('pointermove',e=>{if(joy.on&&e.pointerId===joy.id)joyMove(e)});
+const joyEnd=e=>{if(e.pointerId!==joy.id)return;joy.on=false;joy.x=joy.y=0;kn.style.transform=''};
+jz.addEventListener('pointerup',joyEnd);jz.addEventListener('pointercancel',joyEnd);
+tr.addEventListener('pointerdown',e=>{e.preventDefault();touchRun=true;tr.classList.add('on');if(state==='play'&&chat){chat.n++;sfx.mash()}});
+['pointerup','pointercancel','pointerleave'].forEach(ev=>tr.addEventListener(ev,()=>{touchRun=false;tr.classList.remove('on')}));
 
 /* ---------- collision ---------- */
 function dynamicSolids(){const out=[];doors.forEach(d=>{if(d.open>.35)out.push([4-2.2*d.open,d.y0,2.2*d.open,.3])});out.push([TROL.x,TROL.y-TROL.h/2,TROL.w,TROL.h]);return out}
@@ -433,8 +473,9 @@ function updatePlayer(dt){
   if(pl.stun>0){pl.stun-=dt;pl.moving=false;return}
   if(chat){chat.t+=dt;if(chat.t>chat.next){chat.next+=.25;sfx.blah()}if(chat.n>=6){chat=null;kevCool=3;sfx.free();$('b-mash').hidden=true;kevLine='Oh. OK then.';kev.sayT=1.4;const a=Math.atan2(pl.y-kev.y,pl.x-kev.x);pl.x+=Math.cos(a)*.6;pl.y+=Math.sin(a)*.6;collide(pl,PR)}pl.moving=false;return}
   let ix=(keys.has('ArrowRight')||keys.has('KeyD')?1:0)-(keys.has('ArrowLeft')||keys.has('KeyA')?1:0),iy=(keys.has('ArrowUp')||keys.has('KeyW')?1:0)-(keys.has('ArrowDown')||keys.has('KeyS')?1:0);
-  let dx=ix*RIGHT.x+iy*UP.x,dy=ix*RIGHT.y+iy*UP.y;const moving=!!(ix||iy);pl.moving=moving;
-  let run=keys.has('Space')||keys.has('ShiftLeft')||keys.has('ShiftRight');
+  if(joy.on&&Math.hypot(joy.x,joy.y)>.25){ix=joy.x;iy=-joy.y}
+  let dx=ix*RIGHT.x+iy*UP.x,dy=ix*RIGHT.y+iy*UP.y;const moving=Math.hypot(ix,iy)>.01;pl.moving=moving;
+  let run=keys.has('Space')||keys.has('ShiftLeft')||keys.has('ShiftRight')||touchRun;
   const dark=inCup(pl),inCrowd=Math.hypot(pl.x-CROWD.x,pl.y-CROWD.y)<CROWD.r;
   let sp=run?RUN:WALK;if(dark){sp=DARKS;run=false}if(inCrowd){sp=CROWDS;run=false;if(moving&&meT<=0)say('Sorry! Excuse me!',1)}
   pl.run=run&&moving;
@@ -456,11 +497,11 @@ function updateKev(dt){
   if(state==='play'&&!chat&&kevCool<=0&&!pl.slip&&d<.95){chat={n:0,t:0,next:0};keys.clear();setFace(K,{mouth:'talk',brow:.7,blush:1});$('b-mash').hidden=false}
 }
 function enterLock(){state='lock';pl.x=CHAIR.x;pl.y=CHAIR.y;pl.yaw=Math.PI;pl.moving=false;lockT=0;keys.clear();show('ov-lock');$('b-fallback').hidden=true;goal.x=34.2;goal.z=16;goal.h=3.6;setFace(P,{eyes:'wide',mouth:'o',brow:.6,sweat:1,look:[0,-1]})}
-function doWin(fb){if(state!=='lock')return;usedFallback=!!fb;locked=true;state='won';wonT=0;const spare=Math.max(0,(GARY_LEN-gDist)/GARY_SPEED);hide('ov-lock');sfx.win();
+function doWin(fb){if(state!=='lock')return;usedFallback=!!fb;locked=true;state='won';wonT=0;const spare=Math.max(0,(GARY_LEN-gDist)/GARY_SPEED);hide('ov-lock');sfx.win();music('menu',true);
   screenMat.map=lockTex;screenMat.needsUpdate=true;setFace(P,{mouth:'grin',eyes:'shut',blush:1,brow:.5});
   $('win-msg').textContent='Gary sees nothing. You had '+spare.toFixed(1)+' seconds to spare.';$('win-note').hidden=!usedFallback;$('end-t').textContent=elapsed.toFixed(1)+'s';
   goal.x=34;goal.z=16.4;goal.h=4.2}
-function caught(){state='caught';caughtT=0;hide('ov-lock');chat=null;$('b-mash').hidden=true;sfx.fail();
+function caught(){music(null);state='caught';caughtT=0;hide('ov-lock');chat=null;$('b-mash').hidden=true;sfx.fail();
   usePersp=true;G.rotation.x=.3;placeP(G,34.3,16.25,Math.PI);pcam.position.set(34.35,1.72,14.75);pcam.lookAt(34.3,1.55,16.2);pcam.updateMatrixWorld();
   setFace(G,{stache:1,brow:.15,brow2:1.25,tilt:.15,mouth:'o',look:[-.2,-1]});$('cut').hidden=false;$('smsg').hidden=false;$('vig').style.opacity=1}
 
@@ -481,12 +522,12 @@ function update(dt){
   // watcher always faces the player
   const wy=Math.atan2(pl.x-22,pl.y-11);let dy=wy-WATCH.rotation.y;dy=Math.atan2(Math.sin(dy),Math.cos(dy));WATCH.rotation.y+=dy*Math.min(1,dt*6);
   if(state==='title'||state==='phone'||state==='brief'){updateKev(dt);gDist=state==='title'?(time*2.4)%37:0;return}
-  if(state==='play'||state==='lock'){elapsed+=dt;gDist+=GARY_SPEED*dt;if(state==='lock'){lockT+=dt;if(lockT>3)$('b-fallback').hidden=false}
+  if(state==='play'||state==='lock'){elapsed+=dt;gDist+=GARY_SPEED*dt;if(state==='lock'){lockT+=dt;if(lockT>(isTouch?2:3))$('b-fallback').hidden=false}
     if(gDist>=GARY_LEN){gDist=GARY_LEN;caught();return}}
   if(state==='play')updatePlayer(dt);
   if(state==='play'||state==='lock')updateKev(dt);
   if(state==='won'){wonT+=dt;gDist=Math.min(GARY_LEN,gDist+GARY_SPEED*2.5*dt);if(wonT>2.8&&$('ov-win').hidden)show('ov-win')}
-  if(state==='caught'){caughtT+=dt;G.rotation.x=.3+Math.sin(caughtT*1.5)*.05;if(caughtT>2.6&&$('ov-fail').hidden){show('ov-fail');$('cut').hidden=true;$('smsg').hidden=true}}
+  if(state==='caught'){caughtT+=dt;G.rotation.x=.3+Math.sin(caughtT*1.5)*.05;if(caughtT>2.6&&$('ov-fail').hidden){show('ov-fail');music('menu');$('cut').hidden=true;$('smsg').hidden=true}}
   if(splash.visible){drops.forEach(d=>{d.vy-=9*dt;d.m.position.x+=d.vx*dt;d.m.position.y=Math.max(-1.05,d.m.position.y+d.vy*dt);d.m.position.z+=d.vz*dt});if(pl.slip<=0)splash.visible=false}
   // slow-mo near miss
   const remain=(GARY_LEN-gDist)/GARY_SPEED;slowmo=state==='play'&&remain<2.2&&Math.hypot(pl.x-CHAIR.x,pl.y-CHAIR.y)<5;$('vig').style.opacity=slowmo||state==='caught'?1:0;
@@ -512,13 +553,14 @@ function put(id,x,y,z,show,txt){const el=$(id);if(!show){el.hidden=true;return}c
 function overlays(){
   const live=state==='play'||state==='lock'||state==='won';
   $('hud').hidden=!live;
+  if(isTouch){$('touch').hidden=state!=='play';const lbl=chat?'Mash!':'Run';if(tr.textContent!==lbl)tr.textContent=lbl}
   if(live){const pr=clamp(gDist/GARY_LEN,0,1);$('gicon').style.left=(pr*100)+'%';$('track').className='track'+(pr>.7?' hot':'');$('slosh').style.width=(pl.spill*100)+'%';$('slosh').className=pl.spill>.7?'hot':'';$('hlap').className='lap'+(locked?' lk':'')}
   const intro=state==='brief';
   put('l-you',pl.x,2.4,pl.y,intro);const g=along(GARY_PATH,gDist);put('l-gary',g.x,2.9,g.y,intro);put('l-lap',34.4,2.2,15.2,intro);
   put('b-kev',kev.x,2.2,kev.y,(chat||kev.sayT>0)&&state==='play',chat?['So, my weekend…','…the caravan…','…my sister\'s dog…','…anyway, the caravan…'][Math.floor(chat.t/1.1)%4]:kevLine);
   put('b-me',pl.x,2.1,pl.y,(state==='phone'||(meT>0&&state==='play')),state==='phone'?'Bzzt!':meTxt);
   put('b-pop',pl.x,2.6,pl.y,popT>0&&state==='play',popTxt);
-  if(chat){put('b-mash',pl.x,-.1,pl.y,true);const el=$('b-mash');const h='Mash Space '+[0,1,2,3,4,5].map(i=>`<span class="${i<chat.n?'on':''}"></span>`).join('');if(el.innerHTML!==h)el.innerHTML=h}
+  if(chat){put('b-mash',pl.x,-.1,pl.y,true);const el=$('b-mash');const h=(isTouch?'Mash Run ':'Mash Space ')+[0,1,2,3,4,5].map(i=>`<span class="${i<chat.n?'on':''}"></span>`).join('');if(el.innerHTML!==h)el.innerHTML=h}
   const arrived=gDist>=GARY_LEN-.01;put('b-gary',g.x,2.9,g.y,state==='won'&&arrived,'Locked. Lovely.');
   // Gary off-screen arrow
   if(state==='play'&&camSwoop>=1){const p=scr(g.x,1.2,g.y);const off=p.x<3||p.x>97||p.y<10||p.y>97;const e=$('edge');e.hidden=!off;if(off){const cx=clamp(p.x,7,93),cy=clamp(p.y,16,92);e.style.left=cx+'%';e.style.top=cy+'%';$('edge-i').style.transform=`rotate(${Math.atan2(p.y-50,p.x-50)*180/Math.PI+90}deg)`}}else $('edge').hidden=true;
@@ -529,7 +571,7 @@ function overlays(){
 /* ---------- loop ---------- */
 let last=performance.now();
 function frame(now){let dt=Math.min(.05,(now-last)/1000);last=now;if(slowmo)dt*=.5;if(state==='caught')dt*=.6;
-  if(state!=='paused')update(dt);syncCast();placeCam();
+  musicStep(Math.min(.05,(now-last+0)/1000)||dt);if(state!=='paused')update(dt);syncCast();placeCam();
   if(shake>0&&!usePersp){cam.position.x+=(Math.random()-.5)*.25;cam.position.z+=(Math.random()-.5)*.25;cam.updateMatrixWorld()}
   renderer.render(scene,usePersp?pcam:cam);overlays();requestAnimationFrame(frame)}
 
@@ -543,15 +585,15 @@ function setOS(mac){isMac=mac;$('os-mac').setAttribute('aria-pressed',mac);$('os
 setOS(isMac);
 $('os-mac').onclick=()=>setOS(true);$('os-win').onclick=()=>setOS(false);
 function toOverview(){Object.assign(goal,OVER)}
-$('b-play').onclick=()=>{audio();reset();state='phone';toOverview();only('ov-phone');sfx.ping();goal.x=6;goal.z=20;goal.h=6};
+$('b-play').onclick=()=>{audio();music('menu');reset();state='phone';toOverview();only('ov-phone');sfx.ping();goal.x=6;goal.z=20;goal.h=6};
 $('b-ohno').onclick=()=>{state='brief';toOverview();only('ov-brief')};
-function startPlay(){reset();state='play';camSwoop=0;Object.assign(view,OVER);only();sfx.go();sfx.whoosh();if(document.activeElement)document.activeElement.blur()}
+function startPlay(){music('game',true);reset();state='play';camSwoop=0;Object.assign(view,OVER);only();sfx.go();sfx.whoosh();if(document.activeElement)document.activeElement.blur()}
 $('b-go').onclick=startPlay;
 $('b-retry').onclick=()=>{reset();state='brief';toOverview();only('ov-brief')};
 $('b-again').onclick=()=>{reset();state='brief';toOverview();only('ov-brief')};
 $('b-fallback').onclick=()=>doWin(true);
 $('b-resume').onclick=()=>{state=pausedFrom;only();last=performance.now()};
-$('b-mute').onclick=()=>{muted=!muted;$('b-mute').textContent=muted?'Sound off':'Sound on'};
+$('b-mute').onclick=()=>{muted=!muted;$('b-mute').textContent=muted?'Sound off':'Sound on';audio();music(wantTrack)};
 
 /* ---------- input ---------- */
 addEventListener('keydown',e=>{
@@ -566,7 +608,7 @@ addEventListener('blur',away);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)away()});
 
 /* ---------- boot ---------- */
-window.__lys={get:()=>({state,x:pl.x,y:pl.y,g:gDist/GARY_LEN,t:elapsed,spill:pl.spill,chat:!!chat})};
+window.__lys={get:()=>({music:wantTrack,state,x:pl.x,y:pl.y,g:gDist/GARY_LEN,t:elapsed,spill:pl.spill,chat:!!chat})};
 function start(){resize();$('loading').hidden=true;requestAnimationFrame(frame)}
 window.claude?.hot?.snapshot?.(()=>({mac:isMac,muted}));
 const go=()=>{if(window.claude?.hot?.ready)window.claude.hot.ready(d=>{if(d&&typeof d.mac==='boolean')setOS(d.mac);start()});else start()};
