@@ -100,6 +100,18 @@ h2{font-size:2.5em}
 .foot button{font:800 14px Nunito,sans-serif;background:transparent;color:#fff;border:2px solid #fff;border-radius:8px;padding:4px 10px;cursor:pointer}
 #loading{position:absolute;inset:0;display:grid;place-items:center;font:400 2.4em "Lilita One",sans-serif;color:#fff;background:var(--bg)}
 #touch{position:absolute;inset:0;pointer-events:none}
+.pbtn{pointer-events:auto;flex:none;width:2.7em;height:2.7em;border-radius:.7em;background:#fff;border:.18em solid var(--ink);box-shadow:0 .2em 0 var(--ink);display:flex;align-items:center;justify-content:center;gap:.3em;cursor:pointer;padding:0}
+.pbtn i{display:block;width:.35em;height:1.1em;background:var(--ink);border-radius:.1em}
+.pbtn:focus-visible{outline:.15em solid var(--yellow);outline-offset:.15em}
+.stack{display:flex;flex-direction:column;align-items:stretch;gap:.1em;margin-top:.4em}
+.stack .btn{width:100%;margin-top:.4em}
+.btn.ghost{background:#fff;color:var(--ink)}
+.set{margin:.9em 0 .2em}
+.set b{display:block;font-size:1.15em;margin-bottom:.35em}
+.lv{display:flex;gap:.35em}
+.lv button{flex:1;font:400 1.5em "Lilita One",sans-serif;border:.13em solid var(--ink);border-radius:.45em;background:#fff;color:var(--ink);padding:.25em 0;cursor:pointer;box-shadow:0 .15em 0 var(--ink)}
+.lv button.on{background:var(--pink);color:#fff}
+.lv button:focus-visible{outline:.15em solid var(--blue);outline-offset:.1em}
 #joyzone{position:absolute;left:0;bottom:0;width:48%;height:75%;pointer-events:auto;touch-action:none}
 #joy{position:absolute;left:5%;bottom:8%;width:19cqw;height:19cqw;border-radius:50%;background:rgba(29,20,66,.35);border:.6cqw solid rgba(255,255,255,.8)}
 #knob{position:absolute;left:50%;top:50%;width:8cqw;height:8cqw;margin:-4cqw 0 0 -4cqw;border-radius:50%;background:#fff;border:.5cqw solid var(--ink);box-shadow:0 .5cqw 0 var(--ink)}
@@ -119,7 +131,7 @@ h2{font-size:2.5em}
   <canvas id="cv" aria-label="3D office level"></canvas>
   <div class="layer" id="world">
     <div id="dark"></div><div id="vig"></div>
-    <div class="hud" id="hud" hidden><div class="pill" style="flex:1"><div class="track" id="track"><span class="gary" id="gicon"></span></div><span class="lap" id="hlap"></span></div><div class="pill"><span>Slosh</span><span class="slosh"><i id="slosh"></i></span></div></div>
+    <div class="hud" id="hud" hidden><button class="pbtn" id="b-pause" aria-label="Pause"><i></i><i></i></button><div class="pill" style="flex:1"><div class="track" id="track"><span class="gary" id="gicon"></span></div><span class="lap" id="hlap"></span></div><div class="pill"><span>Slosh</span><span class="slosh"><i id="slosh"></i></span></div></div>
     <div class="w bub" id="b-kev" hidden></div>
     <div class="w bub" id="b-gary" hidden></div>
     <div class="w bub y" id="b-me" hidden></div>
@@ -138,7 +150,7 @@ h2{font-size:2.5em}
       <div class="logo-wrap"><h1 class="logo">Lock Your Screen</h1><div class="lvl">Level 1: The coffee run</div></div>
       <div class="email"><b>From: IT Team</b>Subject: Friendly reminder to lock your device<span class="stamp">YAWN</span></div>
       <div class="row" style="margin-top:1em"><span>I'm on a</span><span class="seg" role="group" aria-label="Computer type"><button id="os-mac" aria-pressed="true">Mac</button><button id="os-win" aria-pressed="false">Windows PC</button></span></div>
-      <button class="btn" id="b-play">Play</button>
+      <div class="row"><button class="btn" id="b-play">Play</button><button class="btn ghost" id="b-tsettings">Settings</button></div>
     </div>
   </div>
   <div class="ov" id="ov-phone" hidden>
@@ -190,7 +202,12 @@ h2{font-size:2.5em}
       <div class="row"><button class="btn" id="b-again">Play again</button><button class="btn off" disabled>Level 2 soon</button></div>
     </div>
   </div>
-  <div class="ov" id="ov-pause" hidden><div class="card center" style="max-width:17em"><h2>Paused</h2><button class="btn" id="b-resume">Carry on</button></div></div>
+  <div class="ov" id="ov-pause" hidden><div class="card center" style="max-width:18em"><h2>Paused</h2>
+    <div class="stack"><button class="btn" id="b-resume">Resume</button><button class="btn teal" id="b-settings">Settings</button><button class="btn ghost" id="b-menu">Main menu</button></div></div></div>
+  <div class="ov" id="ov-settings" hidden><div class="card" style="max-width:24em"><h2>Settings</h2>
+    <div class="set"><b>Sound effects</b><div class="lv" id="lv-sfx" role="group" aria-label="Sound effects level"></div></div>
+    <div class="set"><b>Music</b><div class="lv" id="lv-mus" role="group" aria-label="Music level"></div></div>
+    <button class="btn" id="b-back">Back</button></div></div>
   <div id="touch" hidden><div id="joyzone"><div id="joy"><div id="knob"></div></div></div><button id="t-run">Run</button></div>
   <div id="loading">Building the office…</div>
 </div>
@@ -414,19 +431,21 @@ const RIGHT={x:Math.cos(AZ),y:-Math.sin(AZ)},UP={x:-Math.sin(AZ),y:-Math.cos(AZ)
 
 /* ---------- audio ---------- */
 let AC=null,muted=false;
-function audio(){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume()}catch(e){AC=null}}
+const SET={sfx:4,mus:4};try{const v=JSON.parse(localStorage.getItem('lys-settings')||'{}');if(v.sfx>=0&&v.sfx<=5)SET.sfx=v.sfx;if(v.mus>=0&&v.mus<=5)SET.mus=v.mus}catch(e){}
+function saveSet(){try{localStorage.setItem('lys-settings',JSON.stringify(SET))}catch(e){}}
+function audio(){try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume()}catch(e){AC=null}}
 const firstGesture=()=>{audio();if(!wantTrack&&state==='title')music('menu')};addEventListener('pointerdown',firstGesture,{once:true});addEventListener('keydown',firstGesture,{once:true});
-function tone(f,d,type,when,vol,f2){if(!AC||muted)return;const t=AC.currentTime+(when||0),o=AC.createOscillator(),g=AC.createGain();o.type=type||'square';o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(vol||.05,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+d+.05)}
+function tone(f,d,type,when,vol,f2){if(!AC||muted||!SET.sfx)return;vol=(vol||.05)*SET.sfx/4;const t=AC.currentTime+(when||0),o=AC.createOscillator(),g=AC.createGain();o.type=type||'square';o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(vol||.05,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+d+.05)}
 const sfx={ping(){tone(1320,.12,'sine',0,.12);tone(1760,.2,'sine',.13,.12)},slip(){tone(760,.5,'sawtooth',0,.05,110)},blah(){tone(180+Math.random()*80,.07,'square',0,.035)},mash(){tone(620,.05,'square',0,.04)},free(){tone(500,.1,'square',0,.05);tone(800,.12,'square',.08,.05)},bonk(){tone(160,.15,'square',0,.06,90)},win(){[523,659,784,1047].forEach((f,i)=>tone(f,.18,'square',i*.1,.05))},fail(){[392,370,349,262].forEach((f,i)=>tone(f,i===3?.8:.3,'sawtooth',i*.33,.05))},go(){tone(440,.1,'square',0,.05);tone(880,.18,'square',.1,.05)},whoosh(){tone(300,.5,'sine',0,.04,900)}};
 
 /* ---------- music ---------- */
-const TRACKS={menu:{a:new Audio('music/menu.mp3'),v:.55,target:0},game:{a:new Audio('music/game.mp3'),v:.4,target:0}};
+const TRACKS={menu:{a:new Audio('music/menu.mp3'),v:.6,target:0,zt:0},game:{a:new Audio('music/game.mp3'),v:.45,target:0,zt:0}};
 Object.values(TRACKS).forEach(t=>{t.a.loop=true;t.a.preload='auto'});
 let wantTrack=null;
-function hookMusic(){if(!AC||TRACKS.menu.g)return;try{Object.values(TRACKS).forEach(t=>{t.src=AC.createMediaElementSource(t.a);t.g=AC.createGain();t.g.gain.value=0;t.src.connect(t.g);t.g.connect(AC.destination)})}catch(e){}}
-function music(name,restart){wantTrack=name;hookMusic();Object.entries(TRACKS).forEach(([k,t])=>{t.target=(k===name&&!muted)?t.v:0;if(k===name&&restart)try{t.a.currentTime=0}catch(e){}if(t.target>0&&t.a.paused){const pr=t.a.play();if(pr&&pr.catch)pr.catch(()=>{})}})}
+function hookMusic(){if(!AC||TRACKS.menu.g||!navigator.audioSession)return;try{Object.values(TRACKS).forEach(t=>{t.src=AC.createMediaElementSource(t.a);t.g=AC.createGain();t.g.gain.value=0;t.src.connect(t.g);t.g.connect(AC.destination)})}catch(e){}}
+function music(name,restart){wantTrack=name;hookMusic();Object.entries(TRACKS).forEach(([k,t])=>{t.target=(k===name&&!muted)?t.v*SET.mus/4:0;if(k===name&&restart)try{t.a.currentTime=0}catch(e){}if(t.target>0&&t.a.paused){const pr=t.a.play();if(pr&&pr.catch)pr.catch(()=>{})}})}
 function musicStep(dt){Object.values(TRACKS).forEach(t=>{const tgt=state==='paused'?t.target*.25:t.target;const cur=t.g?t.g.gain.value:t.a.volume;const nv=clamp(cur+(tgt-cur)*Math.min(1,dt*2.5),0,1);if(t.g)t.g.gain.value=nv;else t.a.volume=nv;
-  if(tgt===0&&nv<.01&&!t.a.paused)t.a.pause()});try{TRACKS.game.a.playbackRate=slowmo?.85:1}catch(e){}}
+  t.zt=tgt===0?t.zt+dt:0;if(tgt===0&&(nv<.01||t.zt>.9)&&!t.a.paused)t.a.pause()});try{TRACKS.game.a.playbackRate=slowmo?.85:1}catch(e){}}
 
 /* ---------- state ---------- */
 let state='title',pausedFrom='play',time=0,isMac=/Mac|iPhone|iPad/.test(navigator.platform||navigator.userAgent),usedFallback=false;
@@ -571,12 +590,12 @@ function overlays(){
 /* ---------- loop ---------- */
 let last=performance.now();
 function frame(now){let dt=Math.min(.05,(now-last)/1000);last=now;if(slowmo)dt*=.5;if(state==='caught')dt*=.6;
-  musicStep(Math.min(.05,(now-last+0)/1000)||dt);if(state!=='paused')update(dt);syncCast();placeCam();
+  musicStep(Math.min(.05,(now-last+0)/1000)||dt);if(state!=='paused')update(dt);else{camStep(dt)}syncCast();placeCam();
   if(shake>0&&!usePersp){cam.position.x+=(Math.random()-.5)*.25;cam.position.z+=(Math.random()-.5)*.25;cam.updateMatrixWorld()}
   renderer.render(scene,usePersp?pcam:cam);overlays();requestAnimationFrame(frame)}
 
 /* ---------- UI flow ---------- */
-const OVS=['ov-title','ov-phone','ov-brief','ov-lock','ov-fail','ov-win','ov-pause'];
+const OVS=['ov-title','ov-phone','ov-brief','ov-lock','ov-fail','ov-win','ov-pause','ov-settings'];
 function show(id){$(id).hidden=false;const b=$(id).querySelector('.btn:not([disabled])');if(b&&id!=='ov-lock')setTimeout(()=>b.focus({preventScroll:true}),50)}
 function hide(id){$(id).hidden=true}
 function only(id){OVS.forEach(hide);if(id)show(id)}
@@ -592,18 +611,30 @@ $('b-go').onclick=startPlay;
 $('b-retry').onclick=()=>{reset();state='brief';toOverview();only('ov-brief')};
 $('b-again').onclick=()=>{reset();state='brief';toOverview();only('ov-brief')};
 $('b-fallback').onclick=()=>doWin(true);
-$('b-resume').onclick=()=>{state=pausedFrom;only();last=performance.now()};
+$('b-resume').onclick=resumeGame;
+$('b-pause').onclick=()=>{audio();pauseGame()};
+let settingsFrom='ov-pause';
+function levels(id,key){const el=$(id);el.innerHTML=[0,1,2,3,4,5].map(i=>`<button aria-pressed="${i===SET[key]}" class="${i<=SET[key]&&i>0?'on':''}">${i}</button>`).join('');
+  el.querySelectorAll('button').forEach((b,i)=>b.onclick=()=>{SET[key]=i;saveSet();levels(id,key);audio();if(key==='sfx')sfx.mash();else music(wantTrack)})}
+function openSettings(from){settingsFrom=from;levels('lv-sfx','sfx');levels('lv-mus','mus');only('ov-settings')}
+$('b-settings').onclick=()=>openSettings('ov-pause');
+$('b-tsettings').onclick=()=>{audio();if(!wantTrack)music('menu');openSettings('ov-title')};
+$('b-back').onclick=()=>only(settingsFrom);
+$('b-menu').onclick=()=>{reset();state='title';Object.assign(goal,{x:20,z:13,h:15.2});only('ov-title');music('menu')};
 $('b-mute').onclick=()=>{muted=!muted;$('b-mute').textContent=muted?'Sound off':'Sound on';audio();music(wantTrack)};
 
 /* ---------- input ---------- */
 addEventListener('keydown',e=>{
   if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space'].includes(e.code)&&(state==='play'||state==='lock'))e.preventDefault();
+  if((e.code==='Escape'||e.code==='KeyP')&&!e.repeat){if(state==='play'){pauseGame();return}if(state==='paused'&&!$('ov-pause').hidden){resumeGame();return}}
   if(state==='lock'&&((e.ctrlKey&&e.metaKey&&e.code==='KeyQ')||(e.metaKey&&e.code==='KeyL'))){doWin(false);return}
   if(state==='play'&&chat&&e.code==='Space'&&!e.repeat){chat.n++;sfx.mash();return}
   if(!chat)keys.add(e.code);
 });
 addEventListener('keyup',e=>keys.delete(e.code));
-function away(){keys.clear();if(state==='lock')doWin(false);else if(state==='play'){pausedFrom='play';state='paused';only('ov-pause')}}
+function pauseGame(){if(state!=='play')return;keys.clear();joy.on=false;touchRun=false;pausedFrom='play';state='paused';Object.assign(goal,OVER);only('ov-pause')}
+function resumeGame(){if(state!=='paused')return;state=pausedFrom;only();last=performance.now()}
+function away(){keys.clear();if(state==='lock')doWin(false);else pauseGame()}
 addEventListener('blur',away);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)away()});
 
