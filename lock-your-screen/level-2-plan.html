@@ -1,0 +1,165 @@
+<title>Level 2 Plan</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion: a level designer's run sheet, playful but precise
+   IDEA the beat sheet a studio pins up for a runner level: lanes against a stopwatch
+   PICTURE a 30-second timeline: sections, three lanes of obstacles, download bar, texts and cutaways
+   COLOUR deep violet ground, butter and teal sections, pink download, blue texts, holly red
+   TYPE Lilita One + Nunito 800
+   LAYOUT title, then the full-width timeline; section cards in a grid below; decisions last */
+:root{color-scheme:light;--bg:#24165e;--ink:#1d1442;--pink:#ff3d7f;--yellow:#ffd23f;--teal:#18c3b0;--blue:#3b5bff;--orange:#ff7a2f}
+:root[data-theme=dark]{color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:#fff;font:800 16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(20px,3vw,40px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+h1,h2,h3{font-family:"Lilita One",sans-serif;font-weight:400;line-height:1.05;margin:0}
+h1{font-size:clamp(34px,5vw,54px);color:var(--yellow);text-shadow:0 4px 0 var(--ink)}
+h2{font-size:clamp(24px,3vw,34px);margin-bottom:12px}
+h3{font-size:21px}
+.lede{max-width:50em;font-size:17px;margin:.5em 0 0}
+.tl{background:#fff;border:4px solid var(--ink);border-radius:20px;box-shadow:0 8px 0 #120a33;overflow:hidden;margin-top:18px}
+.tl svg{display:block;width:100%;height:auto}
+.tl text{font-family:Nunito,sans-serif;font-weight:900}
+.legend{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:12px;font-size:14px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{width:14px;height:14px;border-radius:4px;border:2px solid #fff;display:inline-block}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px}
+.card{background:#fff;color:var(--ink);border:4px solid var(--ink);border-radius:18px;padding:16px 18px;box-shadow:0 6px 0 #120a33}
+.card p{margin:.4em 0 0}
+.card ul{margin:.4em 0 0;padding-left:1.2em}
+.card li{margin:.2em 0}
+.when{display:inline-block;background:var(--ink);color:var(--yellow);border-radius:8px;padding:0 8px;font-size:14px;margin-bottom:6px;white-space:nowrap}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}
+@media(max-width:820px){.cols{grid-template-columns:minmax(0,1fr)}}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:7px 8px;border-bottom:2px solid #e3dcff;vertical-align:top}
+td.n{white-space:nowrap;font-variant-numeric:tabular-nums}
+.text{background:#3b5bff;color:#fff;border-radius:14px 14px 14px 4px;padding:6px 12px;display:inline-block}
+.q{background:var(--yellow);color:var(--ink);border:4px solid var(--ink);border-radius:18px;padding:16px 20px;box-shadow:0 6px 0 #120a33}
+.q ol{margin:.4em 0 0;padding-left:1.3em}
+.q li{margin:.35em 0}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}}
+</style>
+
+<section class="band"><div class="wrap">
+  <h1>Level 2: the lunch break</h1>
+  <p class="lede">A stranger has slipped into the building and is at your unlocked laptop. You're across town at lunch. Run back down the high street, get through the front door and lock it before the download hits 100%. A clean run takes about 26 seconds, and the download finishes at 29.</p>
+  <div class="tl"><svg id="tl" viewBox="0 0 1200 520" aria-label="Level 2 timeline"></svg></div>
+  <div class="legend" id="legend"></div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap">
+  <h2>The sections</h2>
+  <div class="grid" id="sections"></div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap cols">
+  <div class="card">
+    <h2>Texts from the client</h2>
+    <div class="scroll"><table><thead><tr><th>Download</th><th>Message</th></tr></thead><tbody id="texts"></tbody></table></div>
+    <p style="font-size:14px">The client is a made-up person called Sandra. No real company is named.</p>
+  </div>
+  <div class="card">
+    <h2>Meanwhile, at your desk…</h2>
+    <div class="scroll"><table><thead><tr><th>Download</th><th>The stranger</th></tr></thead><tbody id="meanwhile"></tbody></table></div>
+    <p style="font-size:14px">A small picture-in-picture window pops up for two seconds at each beat, then slides away.</p>
+  </div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap cols">
+  <div class="card">
+    <h2>What costs you time</h2>
+    <div class="scroll"><table><thead><tr><th>Mistake</th><th>Cost</th></tr></thead><tbody id="costs"></tbody></table></div>
+    <p style="font-size:14px">Three or four mistakes on the street leaves you just short, which is where the tension should sit. Starting values, to tune in playtests.</p>
+  </div>
+  <div class="card">
+    <h2>Controls</h2>
+    <div class="scroll"><table><thead><tr><th></th><th>Laptop</th><th>Phone</th></tr></thead><tbody>
+      <tr><td>Change lane</td><td>← → or A D</td><td>Swipe left or right</td></tr>
+      <tr><td>Jump</td><td>↑ or Space</td><td>Swipe up</td></tr>
+      <tr><td>Badge in, choices</td><td>Space</td><td>Tap the button</td></tr>
+      <tr><td>Office dash</td><td>Arrow keys</td><td>Thumb joystick</td></tr>
+      <tr><td>Lock</td><td>The real shortcut</td><td>Side button</td></tr>
+    </tbody></table></div>
+    <p style="font-size:14px">You run automatically on the street, so there's no slosh meter this time. Your lunch is in your hand, and a hit makes you drop it.</p>
+  </div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap">
+  <div class="q"><h2>Still to decide</h2><ol>
+    <li>Does the stranger need a look you're happy with? I'd go hoodie, sunglasses indoors and a lanyard that just says "VISITOR?" in handwriting, so it reads as a daft villain and not any real kind of person.</li>
+    <li>Should the pigeons in the trench coat come back in level 3 as a running joke, for example sitting at the next café table?</li>
+    <li>The watcher sits in the café window at the start. Happy with that spot?</li>
+  </ol></div>
+</div></section>
+
+<script>
+{
+const SECTIONS=[
+  {t0:0,t1:2,name:'Café door',col:'#ffb3c9',ink:'#1d1442',
+   body:'Your phone buzzes mid-bite. You burst out of the café, knocking a tray flying, and the watcher looks up from the window table with her clipboard and holly.'},
+  {t0:2,t1:9.4,name:'High street, part one',col:'#ffe08a',ink:'#1d1442',
+   body:'A warm-up that builds fast: pigeons, sandwich boards, a bin, then a tour group filling two lanes and a pram coming the other way.'},
+  {t0:9.4,t1:11,name:'The crossing',col:'#c7b8ff',ink:'#1d1442',
+   body:'The breather. Wait in the left or middle lane for the green man (up to 2.5 seconds, depending on timing), or take the underpass in the right lane for a fixed 1.2 seconds. No dodging traffic.'},
+  {t0:11,t1:19,name:'High street, part two',col:'#ffd25a',ink:'#1d1442',
+   body:'The longest and hardest stretch: a delivery bike cutting across, the market stalls, a big puddle, another tour group, scaffolding planks to jump and a street sweeper coming down the right lane.'},
+  {t0:19,t1:23,name:'Front door',col:'#18c3b0',ink:'#1d1442',
+   body:'Time the revolving door, tap your pass on the gate, then the tailgater: a figure in a trench coat tries to follow you in. One press for "Badge, please!" or hold the gate. Hold it and three stacked pigeons tumble out of the coat. No penalty either way; the end screen mentions it.'},
+  {t0:23,t1:26,name:'Office dash',col:'#ff9f5a',ink:'#1d1442',
+   body:'In through reception, the same office as level 1, past Kev and the birthday leftovers, to your desk. The stranger is in your chair eating your crisps. Press the real shortcut. His face drops: "...it wants a password." Security walk him out holding his sunglasses.'}
+];
+const OBS=[ // t (s), lanes, kind
+ [2.6,[1],'pigeons'],[3.6,[0],'board'],[4.4,[2],'bin'],[5.2,[0],'pigeons'],[6.3,[1,2],'tour'],[7.5,[0],'pram'],[8.5,[1],'board'],
+ [9.6,[0,1],'light'],[9.6,[2],'under'],
+ [11.3,[0,1,2],'bike'],[12.4,[0],'stall'],[13.2,[2],'pigeons'],[14.0,[1],'puddle'],[15.0,[0,1],'tour'],[16.2,[1],'plank'],[17.0,[2],'sweeper'],[18.0,[0],'board'],
+ [19.5,[0,1,2],'door'],[20.9,[0,1,2],'gate'],[21.8,[0,1,2],'coat']];
+const KIND={pigeons:['Pigeons','#9aa3c7'],board:['Sandwich board','#ff7a2f'],bin:['Bin','#3ddc84'],tour:['Tour group','#9b5de5'],pram:['Pram','#ff3d7f'],light:['Green man','#3ddc84'],under:['Underpass','#5b3df5'],bike:['Delivery bike','#ffd23f'],stall:['Market stall','#ff7a2f'],puddle:['Puddle','#7fd8ff'],plank:['Scaffold plank','#b9773e'],sweeper:['Street sweeper','#3b5bff'],door:['Revolving door','#18c3b0'],gate:['Badge gate','#1d1442'],coat:['Trench-coat pigeons','#8a5a3b']};
+const TEXTS=[[0,'Hi, why have I just had an email from you asking for £50,000?'],[40,'Is this a joke??'],[70,'WHAT IS GOING ON? WHO IS ON YOUR COMPUTER RIGHT NOW?'],[90,"I'm calling my lawyer."]];
+const MEAN=[[25,'Cracks his knuckles and adjusts your chair.'],[50,'Feet up on your desk, opening your crisps.'],[75,'Licks the crisp dust off his fingers and types faster.'],[90,'Starts typing "Dear all clients…" with one finger.']];
+const COSTS=[['Run into pigeons','1.0s, plus feathers'],['Hit an obstacle','0.8s stumble, lunch dropped'],['Run into a tour group','1.2s shuffle'],['Splash through the puddle','0.5s, squelchy footprints'],['Wait at the crossing','0 to 2.5s'],['Take the underpass','1.2s'],['Mistime the revolving door','1.0s, one extra lap'],['Fumble your pass','0.6s']];
+const TOTAL=29, X0=150, X1=1170, tx=t=>X0+(X1-X0)*t/TOTAL;
+let s='';
+// section bands
+SECTIONS.forEach(c=>{s+=`<rect x="${tx(c.t0)}" y="40" width="${tx(c.t1)-tx(c.t0)}" height="330" fill="${c.col}"/>`;
+  s+=`<text x="${(tx(c.t0)+tx(c.t1))/2}" y="62" font-size="${c.t1-c.t0<2.5?12:15}" text-anchor="middle" fill="${c.ink}">${({'High street, part one':'Street, part one','The crossing':'Cross','High street, part two':'Street, part two'})[c.name]||c.name}</text>`});
+// axis
+for(let t=0;t<=TOTAL;t++){const x=tx(t);s+=`<line x1="${x}" y1="370" x2="${x}" y2="${t%5?378:386}" stroke="#1d1442" stroke-width="2"/>`;if(t%5===0)s+=`<text x="${x}" y="404" font-size="14" text-anchor="middle" fill="#1d1442">${t}s</text>`}
+s+=`<line x1="${X0}" y1="370" x2="${X1}" y2="370" stroke="#1d1442" stroke-width="3"/>`;
+// lanes
+['Left lane','Middle lane','Right lane'].forEach((l,i)=>{const y=110+i*80;s+=`<line x1="${tx(2)}" y1="${y}" x2="${tx(19)}" y2="${y}" stroke="#1d1442" stroke-opacity=".18" stroke-width="2" stroke-dasharray="6 6"/><text x="16" y="${y+5}" font-size="15" fill="#1d1442">${l}</text>`});
+s+=`<text x="16" y="66" font-size="15" fill="#1d1442">Section</text>`;
+// obstacles
+OBS.forEach(([t,lanes,k])=>{const [name,col]=KIND[k];const x=tx(t);
+  if(lanes.length===3){s+=`<rect x="${x-9}" y="86" width="18" height="208" rx="9" fill="${col}" stroke="#1d1442" stroke-width="3"/>`}
+  else lanes.forEach(l=>{const y=110+l*80;s+=`<circle cx="${x}" cy="${y}" r="15" fill="${col}" stroke="#1d1442" stroke-width="3"/>`});
+  if(lanes.length>1&&lanes.length<3){const y0=110+lanes[0]*80,y1=110+lanes[lanes.length-1]*80;s+=`<line x1="${x}" y1="${y0}" x2="${x}" y2="${y1}" stroke="#1d1442" stroke-width="5"/>`}});
+// tailgate pigeons wink
+// download bar
+s+=`<text x="16" y="438" font-size="15" fill="#1d1442">Download</text>`;
+s+=`<defs><linearGradient id="dl" x1="0" x2="1"><stop offset="0" stop-color="#ffd23f"/><stop offset="1" stop-color="#ff3d7f"/></linearGradient></defs>`;
+s+=`<rect x="${X0}" y="424" width="${X1-X0}" height="22" rx="11" fill="url(#dl)" stroke="#1d1442" stroke-width="3"/>`;
+[25,50,75,90,100].forEach(p=>{const x=tx(TOTAL*p/100);s+=`<line x1="${x}" y1="420" x2="${x}" y2="450" stroke="#1d1442" stroke-width="3"/><text x="${x}" y="468" font-size="13" text-anchor="middle" fill="#1d1442">${p}%</text>`});
+// texts + meanwhile markers
+s+=`<text x="16" y="500" font-size="15" fill="#1d1442">Pop-ups</text>`;
+TEXTS.forEach(([p])=>{const x=tx(TOTAL*p/100)+(p===0?14:p===90?-8:0);s+=`<rect x="${x-14}" y="484" width="28" height="22" rx="6" fill="#3b5bff" stroke="#1d1442" stroke-width="2"/><text x="${x}" y="500" font-size="12" text-anchor="middle" fill="#fff">txt</text>`});
+MEAN.forEach(([p])=>{const x=tx(TOTAL*p/100)+(p===90?36:22);s+=`<rect x="${x-14}" y="484" width="28" height="22" rx="6" fill="#ff3d7f" stroke="#1d1442" stroke-width="2"/><text x="${x}" y="500" font-size="12" text-anchor="middle" fill="#fff">PiP</text>`});
+// clean run and finish
+const cr=tx(26);s+=`<line x1="${cr}" y1="30" x2="${cr}" y2="370" stroke="#1d1442" stroke-width="4" stroke-dasharray="10 6"/><rect x="${cr-70}" y="8" width="140" height="26" rx="13" fill="#1d1442"/><text x="${cr}" y="26" font-size="14" text-anchor="middle" fill="#ffd23f">Clean run 26s</text>`;
+// watcher marker in cafe
+s+=`<circle cx="${tx(1)}" cy="190" r="14" fill="#c8102e" stroke="#1d1442" stroke-width="3"/><circle cx="${tx(1)-5}" cy="177" r="5" fill="#1f9d55"/><circle cx="${tx(1)+1}" cy="176" r="3" fill="#ff2d2d"/>`;
+document.getElementById('tl').innerHTML=s;
+const kinds=[...new Set(OBS.map(o=>o[2]))];
+document.getElementById('legend').innerHTML=kinds.map(k=>`<span><i style="background:${KIND[k][1]}"></i>${KIND[k][0]}</span>`).join('')+`<span><i style="background:#3b5bff"></i>Client text</span><span><i style="background:#ff3d7f"></i>Meanwhile window</span><span><i style="background:#c8102e"></i>The watcher</span>`;
+const fmt=t=>(t%1?t.toFixed(1):t)+'s';
+document.getElementById('sections').innerHTML=SECTIONS.map(c=>`<div class="card"><span class="when">${fmt(c.t0)} to ${fmt(c.t1)}</span><h3>${c.name}</h3><p>${c.body}</p></div>`).join('');
+const esc=x=>x.replace(/&/g,'&amp;').replace(/</g,'&lt;');
+document.getElementById('texts').innerHTML=TEXTS.map(([p,m])=>`<tr><td class="n">${p}%</td><td><span class="text">${esc(m)}</span></td></tr>`).join('');
+document.getElementById('meanwhile').innerHTML=MEAN.map(([p,m])=>`<tr><td class="n">${p}%</td><td>${esc(m)}</td></tr>`).join('');
+document.getElementById('costs').innerHTML=COSTS.map(([a,b])=>`<tr><td>${a}</td><td class="n">${b}</td></tr>`).join('');
+}
+</script>
