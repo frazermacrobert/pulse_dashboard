@@ -765,7 +765,7 @@ function overlays(){
   put('b-cost',pl.x,(LEVEL===2&&l2.sub!=='office')?1.8:2.0,pl.y,costT>0&&state==='play',costTxt);
   put('l-kev',kev.x,2.4,kev.y,intro);if(LEVEL===3){const i3=state==='brief';put('l-you',pl.x,2.3,pl.y,i3);put('l-lap',lap3.position.x,1.9,lap3.position.z,i3);put('l-client',CLIENT.position.x,2.6,CLIENT.position.z,i3)}else $('l-client').hidden=true;if(LEVEL===2)put('l-you',pl.x,2.3,pl.y,state==='brief');
   if(chat){put('b-mash',pl.x,-.1,pl.y,true);const el=$('b-mash');const h=(isTouch?'Mash or hold Run ':'Mash or hold Space ')+[0,1,2,3,4,5].map(i=>`<span class="${i<chat.n?'on':''}"></span>`).join('');if(el.innerHTML!==h)el.innerHTML=h}
-  const arrived=gDist>=GARY_LEN-.01;if(LEVEL===2)put('b-gary',S.position.x,2.1,S.position.z,(state==='won'&&wonT>.3&&wonT<2.2)||(state==='replay'&&rpT>4.4&&rpT<6.6),'…it wants a password.');else if(LEVEL===3){const cs=l3.client||{},talk=state==='play'&&c3&&((cs.q&&c3.has('wrong'))||cs.call);put('b-gary',CLIENT.position.x,3.1,CLIENT.position.z,talk||(state==='won'&&wonT>1.6)||(state==='replay'&&rpT>5.2),talk?(cs.call?'Hello? Yes, I\'m in the café now.':'That\'s not my name! It\'s not even my order!'):'Locked. Very good.')}else put('b-gary',g.x,2.9,g.y,(state==='won'||state==='replay')&&arrived,'Locked. Lovely.');
+  const arrived=gDist>=GARY_LEN-.01;if(LEVEL===2)put('b-gary',S.position.x,2.1,S.position.z,(state==='won'&&wonT>.3&&wonT<2.2)||(state==='replay'&&rpT>4.4&&rpT<6.6),'…it wants a password.');else if(LEVEL===3){const cs=l3.client||{},talk=state==='play'&&c3&&(cs.chat||cs.call||(cs.w&&elapsed>.6));put('b-gary',CLIENT.position.x,3.1,CLIENT.position.z,talk||(state==='won'&&wonT>1.6)||(state==='replay'&&rpT>5.2),talk?(cs.w?'Ooh, busy in here.':cs.call?'Hello? Yes, I\'m in the café now.':'Kev! How\'s the caravan?'):'Locked. Very good.')}else put('b-gary',g.x,2.9,g.y,(state==='won'||state==='replay')&&arrived,'Locked. Lovely.');
   put('b-cop',COPS[0].position.x,2.3,COPS[0].position.z,LEVEL===2&&state==='won'&&wonT>2.6&&wonT<4.6,'Right, sunshine. You\'re nicked.');
   // Gary off-screen arrow
   if(LEVEL!==2&&state==='play'&&camSwoop>=1){const p=LEVEL===3?scr(CLIENT.position.x,1.2,CLIENT.position.z):scr(g.x,1.2,g.y);const off=p.x<3||p.x>97||p.y<10||p.y>97;const e=$('edge');e.hidden=!off;const et=LEVEL===3?'Client':'Gary';if($('edge-t').textContent!==et)$('edge-t').textContent=et;if(off){const cx=clamp(p.x,7,93),cy=clamp(p.y,16,92);e.style.left=cx+'%';e.style.top=cy+'%';$('edge-i').style.transform=`rotate(${Math.atan2(p.y-50,p.x-50)*180/Math.PI+90}deg)`}}else $('edge').hidden=true;
@@ -1144,7 +1144,7 @@ const CDECK=[
   {k:'spill',n:'Spilt latte',d:'A slippery patch on your way back.'},
   {k:'waiter',n:'Tray run',d:'A waiter crosses the room. Bump them and you both go over.'},
   {k:'dog',n:'Dog on a long lead',d:'Very friendly. Very hard to get away from.'},
-  {k:'wrong',n:'Wrong name called',d:'The client stops to argue at the counter.'},
+  {k:'chat',n:'Old friend',d:'The client stops mid-room for a chat with a regular.'},
   {k:'pram',n:'Pram parade',d:'A pram trundles slowly along an aisle.'},
   {k:'loo',n:'Friend nips to the loo',d:'Nobody minding your laptop, so the client sees it from further away.'},
   {k:'queue',n:'Rush-hour queue',d:'A crowd at the counter blocks your way out.'},
@@ -1178,23 +1178,32 @@ function cgenerate(o){const ncards=o.ncards||2,speed=2.3*(o.speedMul||1),lo=o.lo
     const door=crnd()<.5?{at:[0,12],name:'side door'}:{at:[3,CH-1],name:'back door'};const qspot=has('queue')?[8,3]:[2+Math.floor(crnd()*7),3];
     const others=ss.filter(s=>{const d=Math.hypot(s.c[0]+.5-lap[0],s.c[1]+.5-lap[1]);return d>=2.5&&d<=7&&s.t+''!==mine.t+''});if(!others.length)continue;const theirs=cpick(others);
     const p1=cpath(g,door.at,qspot),p2=cpath(g,qspot,theirs.c);if(!p1||!p2)continue;
-    const range=has('loo')?6.5:5,half=(has('loo')?60:40)*Math.PI/180,Qmin=has('wrong')?3:.8;
-    const r1=p1.pts.map(p=>[p[0]+.5,p[1]+.5]),r2=p2.pts.map(p=>[p[0]+.5,p[1]+.5]),end=r2[r2.length-1];let tq=0,callAt=-1;
-    const build=(queue,trim)=>{const seg=[];const walk=(pts,start)=>{let tt=start;for(let i=1;i<pts.length;i++){const a=pts[i-1],b=pts[i],d=Math.hypot(b[0]-a[0],b[1]-a[1]),hd=Math.atan2(b[1]-a[1],b[0]-a[0]);for(let s=0;s<d;s+=.2)seg.push({x:a[0]+(b[0]-a[0])*s/d,y:a[1]+(b[1]-a[1])*s/d,h:hd,t:tt+s/speed});tt+=d/speed}return tt};
-      tq=walk(r1,0);const ql=seg[seg.length-1]||{x:r1[0][0],y:r1[0][1],h:0};for(let s=0;s<queue;s+=.2)seg.push({x:ql.x,y:ql.y,h:-Math.PI/2,t:tq+s,q:1});
-      walk(r2,tq+queue);
-      if(has('phone')){const i0=seg.findIndex(s=>s.t>tq+queue),mid=Math.floor(i0+(seg.length-i0)*.6),m=seg[mid];const ex=[];for(let s=0;s<2.4;s+=.2)ex.push({x:m.x,y:m.y,h:m.h+s*Math.PI*.9,t:m.t+s,call:1});seg.splice(mid,0,...ex);for(let i=mid+ex.length;i<seg.length;i++)seg[i].t+=2.4;callAt=m.t}
+    const range=has('loo')?6.5:5,half=(has('loo')?60:40)*Math.PI/180,Qmin=.6;
+    const pd=cpath(g,door.at,theirs.c);
+    const r1=p1.pts.map(p=>[p[0]+.5,p[1]+.5]),r2=p2.pts.map(p=>[p[0]+.5,p[1]+.5]),rd=pd&&pd.pts.map(p=>[p[0]+.5,p[1]+.5]),end=r2[r2.length-1];let tq=0,callAt=-1;
+    // o: {queue} visits the counter; {direct} goes door to seat; wait = seconds on their phone at the door; spd = walking speed multiplier
+    const build=o=>{const seg=[],sp=speed*(o.spd||1);const walk=(pts,start)=>{let tt=start;for(let i=1;i<pts.length;i++){const a=pts[i-1],b=pts[i],d=Math.hypot(b[0]-a[0],b[1]-a[1]),hd=Math.atan2(b[1]-a[1],b[0]-a[0]);for(let s=0;s<d;s+=.2)seg.push({x:a[0]+(b[0]-a[0])*s/d,y:a[1]+(b[1]-a[1])*s/d,h:hd,t:tt+s/sp});tt+=d/sp}return tt};
+      const first=o.direct?rd:r1,start=o.wait||0,h0=Math.atan2(first[1][1]-first[0][1],first[1][0]-first[0][0]);
+      for(let s=0;s<start;s+=.2)seg.push({x:first[0][0],y:first[0][1],h:h0,t:s,w:1});
+      let walkFrom;
+      if(o.direct){walk(rd,start);walkFrom=start}
+      else{tq=walk(r1,start);const ql=seg[seg.length-1];for(let s=0;s<o.queue;s+=.2)seg.push({x:ql.x,y:ql.y,h:-Math.PI/2,t:tq+s,q:1});walk(r2,tq+o.queue);walkFrom=tq+o.queue}
+      if(has('chat')){const i0=seg.findIndex(s=>s.t>walkFrom&&!s.q&&!s.w),mid=Math.floor(i0+(seg.length-i0)*.4),m=seg[mid];const ex=[];for(let s=0;s<2.6;s+=.2)ex.push({x:m.x,y:m.y,h:m.h+Math.PI/2,t:m.t+s,chat:1});seg.splice(mid,0,...ex);for(let i=mid+ex.length;i<seg.length;i++)seg[i].t+=2.6}
+      if(has('phone')){const i0=seg.findIndex(s=>s.t>walkFrom&&!s.q&&!s.w),mid=Math.floor(i0+(seg.length-i0)*.6),m=seg[mid];const ex=[];for(let s=0;s<2.4;s+=.2)ex.push({x:m.x,y:m.y,h:m.h+s*Math.PI*.9,t:m.t+s,call:1});seg.splice(mid,0,...ex);for(let i=mid+ex.length;i<seg.length;i++)seg[i].t+=2.4;callAt=m.t}
       for(let s=0;s<20;s+=.2)seg.push({x:end[0],y:end[1],h:Math.atan2(lap[1]-end[1],lap[0]-end[0]),t:seg[seg.length-1].t+.2,sit:1});
-      const out=seg.filter(s=>s.t>=trim-.001).map(s=>Object.assign({},s,{t:s.t-trim}));callAt-=trim;
-      let seen=null;for(const s of out){const dx=lap[0]-s.x,dy=lap[1]-s.y,d=Math.hypot(dx,dy);if(d>range)continue;let da=Math.atan2(dy,dx)-s.h;da=Math.atan2(Math.sin(da),Math.cos(da));if(Math.abs(da)>half)continue;if(!clos(g,[s.x,s.y],lap))continue;seen=s;break}
-      return{seg:out,seen}};
+      let seen=null;for(const s of seg){const dx=lap[0]-s.x,dy=lap[1]-s.y,d=Math.hypot(dx,dy);if(d>range)continue;let da=Math.atan2(dy,dx)-s.h;da=Math.atan2(Math.sin(da),Math.cos(da));if(Math.abs(da)>half)continue;if(!clos(g,[s.x,s.y],lap))continue;seen=s;break}
+      return{seg,seen}};
     const pen=(has('spill')?.5:0)+(has('waiter')?.4:0)+(has('dog')?.4:0)+(has('pram')?.4:0);
-    const youT=.8+you.len/5+.7+pen,hi=o.hi||4,target=lo+crnd()*(hi-lo);
-    let b=build(Qmin,0);if(!b.seen||b.seen.sit||!b.seen.t)continue;
-    const delta=target-(b.seen.t-youT);let queue=Qmin,trim=0;if(delta>=0)queue+=delta;else trim=-delta;
-    if(trim>tq){const cut=trim-tq;if(cut>Qmin-.6)continue;queue=Qmin-cut;trim=tq}
-    b=build(queue,trim);const seg=b.seg,seen=b.seen;if(!seen||seen.sit||seen.t<youT+lo-.05)continue;const gap=seen.t-youT;
-    return{g,kind,pz,zones,cards,has,mine,lap,you,pickup,door,qspot,theirs,seg,seen,range,half,youT,gap,attempt,block,queue,tq,callAt}}
+    const youT=.8+you.len/5+.7+pen,hi=o.hi||4,target=lo+crnd()*(hi-lo),ok=b=>b.seen&&!b.seen.sit&&b.seen.t>0;
+    // always enter by a door: stretch the queue if the race is too easy; skip the counter, then walk a bit faster, if it is too hard
+    let b=build({queue:Qmin}),direct=false;if(!ok(b))continue;
+    const delta=target-(b.seen.t-youT);
+    if(delta>=0)b=build({queue:Qmin+delta});
+    else{const W=b.seen.t-Qmin,f0=W/Math.max(.1,youT+target-Qmin);if(f0<=1.4&&b.seen.q!==1){b=build({queue:Qmin,spd:f0})}
+    else{if(!rd)continue;direct=true;const d0=build({direct:1});if(!ok(d0))continue;const d2=target-(d0.seen.t-youT);
+      if(d2>=0)b=build({direct:1,wait:d2});else{const f=d0.seen.t/(d0.seen.t+d2);if(f>1.35)continue;b=build({direct:1,spd:f})}}}
+    const seg=b.seg,seen=b.seen;if(!ok(b)||seen.t<youT+lo-.05||seen.t>youT+hi+.3)continue;const gap=seen.t-youT;
+    return{g,kind,pz,zones,cards,has,mine,lap,you,pickup,door,qspot,theirs,seg,seen,range,half,youT,gap,attempt,block,direct,tq,callAt}}
   return null}
 
 // ---- café shell (built once) ----
@@ -1265,6 +1274,7 @@ function newCafe(){
     [[-.25,-.12],[-.25,.12],[.22,-.12],[.22,.12]].forEach(([x,z])=>add(new T.CylinderGeometry(.05,.05,.24,6),bm,x,.12,z,dg));const tail=add(new T.CylinderGeometry(.03,.02,.3,6),bm,-.4,.45,0,dg);tail.rotation.z=.8;l3.ev.dog={g:dg,ax:wx(s.c[0]),ay:wz(s.c[1]),x:wx(s.c[0]),y:wz(s.c[1]),tail,cool:0}}
   if(has('pram')){const P2=person({body:'#8e6bb5',skin:'#f6c7a1',hair:'#1d1442',style:'bun',face:{mouth:'o'}});const pr=new T.Group();pr.userData.dyn=1;CAFE.add(pr);add(rbox(.8,.45,.55,.15),M('#e5b0a7'),.75,.45,0,pr,true);const hd=add(new T.SphereGeometry(.3,12,8,0,Math.PI*2,0,Math.PI/2),M('#8e6bb5'),.95,.62,0,pr);hd.rotation.z=.5;cafePeople.push(P2);
     const px=cpick([15,22]);l3.ev.pram={p:P2,g:pr,x:wx(px),y:wz(8),y0:wz(4),y1:wz(CH-3),v:.9}}
+  if(has('chat')){const cs=r.seg.find(q=>q.chat);if(cs){const KV=person({body:'#e9813a',skin:'#c98b5e',hair:'#2b1a12',style:'bald',face:{mouth:'talk',brow:.4,blush:1}});KV.userData.ghost=1;const ex=cs.x+Math.cos(cs.h)*.95,ey=cs.y+Math.sin(cs.h)*.95;placeP(KV,CX+ex,CZ+ey,Math.PI/2-cs.h+Math.PI);cafePeople.push(KV)}}
   if(has('queue'))r.block.forEach(k=>{const x=k%CW,y=Math.floor(k/CW);const q=person({body:cpick(['#e9813a','#6fae7a','#c7b2dc','#4f86c6']),skin:cpick(['#f6c7a1','#8d5a3b','#e0a47a']),hair:'#1d1442',style:'short',face:{mouth:'talk'}});placeP(q,wx(x),wz(y),Math.PI);cafePeople.push(q)});
   mergeStatic(CAFE);return r}
 function startL3(isRush){audio();music('menu');LEVEL=3;rush=!!isRush;if(!rush)streak=0;reset();newCafe();setupL3();state='brief';showBrief3()}
@@ -1298,7 +1308,7 @@ function slip3(){if(pl.inv>0||pl.slip>0)return;l3.spilled=true;slip()}
 function collide3(o,r){const g=c3.g,m=c3.mine.c;const rects=[];const cx=Math.floor(o.x-CX),cy=Math.floor(o.y-CZ);
   for(let y=cy-1;y<=cy+1;y++)for(let x=cx-1;x<=cx+1;x++){if(y<0||x<0||y>=CH||x>=CW){continue}if(g[y][x]!==0&&!(x===m[0]&&y===m[1]))rects.push([CX+x,CZ+y,1,1])}
   for(let k=0;k<2;k++){for(const s of rects){const qx=clamp(o.x,s[0],s[0]+s[2]),qy=clamp(o.y,s[1],s[1]+s[3]);const dx=o.x-qx,dy=o.y-qy,d2=dx*dx+dy*dy;if(d2<r*r){if(d2<1e-6){o.y=s[1]+s[3]+r}else{const d=Math.sqrt(d2);o.x+=dx/d*(r-d);o.y+=dy/d*(r-d)}}}
-    cafePeople.forEach(p=>{if(!p.visible||p===(l3.ev.waiter&&l3.ev.waiter.p))return;const dx=o.x-p.position.x,dy=o.y-p.position.z,d=Math.hypot(dx,dy);if(d<.75&&d>1e-6){o.x=p.position.x+dx/d*.75;o.y=p.position.z+dy/d*.75}})}
+    cafePeople.forEach(p=>{if(!p.visible||p.userData.ghost||p===(l3.ev.waiter&&l3.ev.waiter.p))return;const dx=o.x-p.position.x,dy=o.y-p.position.z,d=Math.hypot(dx,dy);if(d<.75&&d>1e-6){o.x=p.position.x+dx/d*.75;o.y=p.position.z+dy/d*.75}})}
   o.x=clamp(o.x,CX+.6,CX+CW-.6);o.y=clamp(o.y,CZ+.6,CZ+CH-.6)}
 function enterLock3(){state='lock';pl.x=wx(c3.mine.c[0]);pl.y=wz(c3.mine.c[1]);pl.yaw=Math.atan2(c3.mine.t[0]-c3.mine.c[0],c3.mine.t[1]-c3.mine.c[1]);pl.moving=false;lockT=0;keys.clear();show('ov-lock');$('b-fallback').hidden=true;goal.x=lap3.position.x;goal.z=lap3.position.z;goal.h=3.6;setFace(P,{eyes:'wide',mouth:'o',brow:.6,sweat:1})}
 function l3Update(dt){
@@ -1307,7 +1317,7 @@ function l3Update(dt){
     if(elapsed>=l3.tSee){caught3();return}}
   const tC=state==='won'?Math.min(l3.tSee-.4,l3.winT+(wonT||0)*1.2):state==='play'||state==='lock'?elapsed:0;
   if(state==='play'||state==='lock'||state==='won'||state==='brief'){const s=clientAt(tC);const nx=CX+s.x,nz=CZ+s.y;const mv=Math.hypot(nx-CLIENT.position.x,nz-CLIENT.position.z)>.001;placeP(CLIENT,nx,nz,Math.PI/2-s.h);CLIENT.position.y=s.sit?-.15:0;
-    walkAnim(CLIENT,time*8,mv&&!s.q&&!s.call&&!s.sit?.6:0,false);if(s.call)pose(CLIENT,{ax1:-2.6,az1:.4});setFace(CLIENT,s.q&&r.has('wrong')?{mouth:'talk',brow:.8,tilt:.4}:{mouth:'flat',brow:.2,look:[0,0]});
+    walkAnim(CLIENT,time*8,mv&&!s.q&&!s.call&&!s.sit?.6:0,false);if(s.call)pose(CLIENT,{ax1:-2.6,az1:.4});else if(s.w)pose(CLIENT,{ax0:-1.3,ax1:-1.3,hx:.35});setFace(CLIENT,s.chat?{mouth:'talk',brow:.5,blush:1}:{mouth:'flat',brow:.2,look:[0,0]});
     cone.visible=state!=='brief'&&state!=='won';cone.position.set(nx,.03,nz);cone.rotation.set(-Math.PI/2,0,-s.h);l3.client=s}
   // moving extras
   const w=r.has('waiter')&&l3.ev.waiter;if(w){if(w.oops>0)w.oops-=dt;else{w.x+=w.v*dt;if(w.x>w.x1||w.x<w.x0){w.v*=-1;w.x=clamp(w.x,w.x0,w.x1)}}placeP(w.p,w.x,w.y,w.v>0?Math.PI/2:-Math.PI/2);walkAnim(w.p,time*8,w.oops>0?0:.6,true)}

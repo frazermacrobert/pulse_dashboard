@@ -80,7 +80,7 @@ li{margin:.2em 0}
   <div class="patch"><h2>What changes each time<span class="dot">.</span></h2><ul>
     <li>Twelve café pieces drawn from ten designs, each flipped at random.</li>
     <li>Your seat, always in the far corner from the counter, so it's a proper journey.</li>
-    <li>Which door the client uses, how long they queue and where they sit.</li>
+    <li>Which door the client uses, whether they stop at the counter, and where they sit.</li>
     <li>Two event cards out of eight.</li>
     <li>Where the watcher and the pigeons turn up.</li></ul></div>
   <div class="patch"><h2>Medals<span class="dot">.</span></h2>
@@ -102,7 +102,7 @@ const DECK=[
   {k:'spill',n:'Spilt latte',d:'A slippery patch on your way back. Run over it and you slip.',c:'#d9a520'},
   {k:'waiter',n:'Tray run',d:'A waiter crosses the room with a full tray. Bump into them and you both go over.',c:'#5fb3a1'},
   {k:'dog',n:'Dog on a long lead',d:'Tied to a chair, very friendly, a living tripwire.',c:'#c98a5a'},
-  {k:'wrong',n:'Wrong name called',d:'The barista shouts the wrong name. The client stops at the counter to argue about it.',c:'#2f7a4f'},
+  {k:'chat',n:'Old friend',d:'The client spots a regular and stops mid-room for a chat.',c:'#2f7a4f'},
   {k:'pram',n:'Pram parade',d:'A parent wheels a pram slowly along an aisle.',c:'#8e6bb5'},
   {k:'loo',n:'Friend nips to the loo',d:'Nobody is guarding your laptop, so the client can see it from further away.',c:'#e2335c'},
   {k:'queue',n:'Rush-hour queue',d:'Extra customers crowd the counter, so your way out is blocked.',c:'#4f86c6'},
@@ -123,7 +123,7 @@ const CDECK=[
   {k:'spill',n:'Spilt latte',d:'A slippery patch on your way back.'},
   {k:'waiter',n:'Tray run',d:'A waiter crosses the room. Bump them and you both go over.'},
   {k:'dog',n:'Dog on a long lead',d:'Very friendly. Very hard to get away from.'},
-  {k:'wrong',n:'Wrong name called',d:'The client stops to argue at the counter.'},
+  {k:'chat',n:'Old friend',d:'The client stops mid-room for a chat with a regular.'},
   {k:'pram',n:'Pram parade',d:'A pram trundles slowly along an aisle.'},
   {k:'loo',n:'Friend nips to the loo',d:'Nobody minding your laptop, so the client sees it from further away.'},
   {k:'queue',n:'Rush-hour queue',d:'A crowd at the counter blocks your way out.'},
@@ -157,23 +157,32 @@ function cgenerate(o){const ncards=o.ncards||2,speed=2.3*(o.speedMul||1),lo=o.lo
     const door=crnd()<.5?{at:[0,12],name:'side door'}:{at:[3,CH-1],name:'back door'};const qspot=has('queue')?[8,3]:[2+Math.floor(crnd()*7),3];
     const others=ss.filter(s=>{const d=Math.hypot(s.c[0]+.5-lap[0],s.c[1]+.5-lap[1]);return d>=2.5&&d<=7&&s.t+''!==mine.t+''});if(!others.length)continue;const theirs=cpick(others);
     const p1=cpath(g,door.at,qspot),p2=cpath(g,qspot,theirs.c);if(!p1||!p2)continue;
-    const range=has('loo')?6.5:5,half=(has('loo')?60:40)*Math.PI/180,Qmin=has('wrong')?3:.8;
-    const r1=p1.pts.map(p=>[p[0]+.5,p[1]+.5]),r2=p2.pts.map(p=>[p[0]+.5,p[1]+.5]),end=r2[r2.length-1];let tq=0,callAt=-1;
-    const build=(queue,trim)=>{const seg=[];const walk=(pts,start)=>{let tt=start;for(let i=1;i<pts.length;i++){const a=pts[i-1],b=pts[i],d=Math.hypot(b[0]-a[0],b[1]-a[1]),hd=Math.atan2(b[1]-a[1],b[0]-a[0]);for(let s=0;s<d;s+=.2)seg.push({x:a[0]+(b[0]-a[0])*s/d,y:a[1]+(b[1]-a[1])*s/d,h:hd,t:tt+s/speed});tt+=d/speed}return tt};
-      tq=walk(r1,0);const ql=seg[seg.length-1]||{x:r1[0][0],y:r1[0][1],h:0};for(let s=0;s<queue;s+=.2)seg.push({x:ql.x,y:ql.y,h:-Math.PI/2,t:tq+s,q:1});
-      walk(r2,tq+queue);
-      if(has('phone')){const i0=seg.findIndex(s=>s.t>tq+queue),mid=Math.floor(i0+(seg.length-i0)*.6),m=seg[mid];const ex=[];for(let s=0;s<2.4;s+=.2)ex.push({x:m.x,y:m.y,h:m.h+s*Math.PI*.9,t:m.t+s,call:1});seg.splice(mid,0,...ex);for(let i=mid+ex.length;i<seg.length;i++)seg[i].t+=2.4;callAt=m.t}
+    const range=has('loo')?6.5:5,half=(has('loo')?60:40)*Math.PI/180,Qmin=.6;
+    const pd=cpath(g,door.at,theirs.c);
+    const r1=p1.pts.map(p=>[p[0]+.5,p[1]+.5]),r2=p2.pts.map(p=>[p[0]+.5,p[1]+.5]),rd=pd&&pd.pts.map(p=>[p[0]+.5,p[1]+.5]),end=r2[r2.length-1];let tq=0,callAt=-1;
+    // o: {queue} visits the counter; {direct} goes door to seat; wait = seconds on their phone at the door; spd = walking speed multiplier
+    const build=o=>{const seg=[],sp=speed*(o.spd||1);const walk=(pts,start)=>{let tt=start;for(let i=1;i<pts.length;i++){const a=pts[i-1],b=pts[i],d=Math.hypot(b[0]-a[0],b[1]-a[1]),hd=Math.atan2(b[1]-a[1],b[0]-a[0]);for(let s=0;s<d;s+=.2)seg.push({x:a[0]+(b[0]-a[0])*s/d,y:a[1]+(b[1]-a[1])*s/d,h:hd,t:tt+s/sp});tt+=d/sp}return tt};
+      const first=o.direct?rd:r1,start=o.wait||0,h0=Math.atan2(first[1][1]-first[0][1],first[1][0]-first[0][0]);
+      for(let s=0;s<start;s+=.2)seg.push({x:first[0][0],y:first[0][1],h:h0,t:s,w:1});
+      let walkFrom;
+      if(o.direct){walk(rd,start);walkFrom=start}
+      else{tq=walk(r1,start);const ql=seg[seg.length-1];for(let s=0;s<o.queue;s+=.2)seg.push({x:ql.x,y:ql.y,h:-Math.PI/2,t:tq+s,q:1});walk(r2,tq+o.queue);walkFrom=tq+o.queue}
+      if(has('chat')){const i0=seg.findIndex(s=>s.t>walkFrom&&!s.q&&!s.w),mid=Math.floor(i0+(seg.length-i0)*.4),m=seg[mid];const ex=[];for(let s=0;s<2.6;s+=.2)ex.push({x:m.x,y:m.y,h:m.h+Math.PI/2,t:m.t+s,chat:1});seg.splice(mid,0,...ex);for(let i=mid+ex.length;i<seg.length;i++)seg[i].t+=2.6}
+      if(has('phone')){const i0=seg.findIndex(s=>s.t>walkFrom&&!s.q&&!s.w),mid=Math.floor(i0+(seg.length-i0)*.6),m=seg[mid];const ex=[];for(let s=0;s<2.4;s+=.2)ex.push({x:m.x,y:m.y,h:m.h+s*Math.PI*.9,t:m.t+s,call:1});seg.splice(mid,0,...ex);for(let i=mid+ex.length;i<seg.length;i++)seg[i].t+=2.4;callAt=m.t}
       for(let s=0;s<20;s+=.2)seg.push({x:end[0],y:end[1],h:Math.atan2(lap[1]-end[1],lap[0]-end[0]),t:seg[seg.length-1].t+.2,sit:1});
-      const out=seg.filter(s=>s.t>=trim-.001).map(s=>Object.assign({},s,{t:s.t-trim}));callAt-=trim;
-      let seen=null;for(const s of out){const dx=lap[0]-s.x,dy=lap[1]-s.y,d=Math.hypot(dx,dy);if(d>range)continue;let da=Math.atan2(dy,dx)-s.h;da=Math.atan2(Math.sin(da),Math.cos(da));if(Math.abs(da)>half)continue;if(!clos(g,[s.x,s.y],lap))continue;seen=s;break}
-      return{seg:out,seen}};
+      let seen=null;for(const s of seg){const dx=lap[0]-s.x,dy=lap[1]-s.y,d=Math.hypot(dx,dy);if(d>range)continue;let da=Math.atan2(dy,dx)-s.h;da=Math.atan2(Math.sin(da),Math.cos(da));if(Math.abs(da)>half)continue;if(!clos(g,[s.x,s.y],lap))continue;seen=s;break}
+      return{seg,seen}};
     const pen=(has('spill')?.5:0)+(has('waiter')?.4:0)+(has('dog')?.4:0)+(has('pram')?.4:0);
-    const youT=.8+you.len/5+.7+pen,hi=o.hi||4,target=lo+crnd()*(hi-lo);
-    let b=build(Qmin,0);if(!b.seen||b.seen.sit||!b.seen.t)continue;
-    const delta=target-(b.seen.t-youT);let queue=Qmin,trim=0;if(delta>=0)queue+=delta;else trim=-delta;
-    if(trim>tq){const cut=trim-tq;if(cut>Qmin-.6)continue;queue=Qmin-cut;trim=tq}
-    b=build(queue,trim);const seg=b.seg,seen=b.seen;if(!seen||seen.sit||seen.t<youT+lo-.05)continue;const gap=seen.t-youT;
-    return{g,kind,pz,zones,cards,has,mine,lap,you,pickup,door,qspot,theirs,seg,seen,range,half,youT,gap,attempt,block,queue,tq,callAt}}
+    const youT=.8+you.len/5+.7+pen,hi=o.hi||4,target=lo+crnd()*(hi-lo),ok=b=>b.seen&&!b.seen.sit&&b.seen.t>0;
+    // always enter by a door: stretch the queue if the race is too easy; skip the counter, then walk a bit faster, if it is too hard
+    let b=build({queue:Qmin}),direct=false;if(!ok(b))continue;
+    const delta=target-(b.seen.t-youT);
+    if(delta>=0)b=build({queue:Qmin+delta});
+    else{const W=b.seen.t-Qmin,f0=W/Math.max(.1,youT+target-Qmin);if(f0<=1.4&&b.seen.q!==1){b=build({queue:Qmin,spd:f0})}
+    else{if(!rd)continue;direct=true;const d0=build({direct:1});if(!ok(d0))continue;const d2=target-(d0.seen.t-youT);
+      if(d2>=0)b=build({direct:1,wait:d2});else{const f=d0.seen.t/(d0.seen.t+d2);if(f>1.35)continue;b=build({direct:1,spd:f})}}}
+    const seg=b.seg,seen=b.seen;if(!ok(b)||seen.t<youT+lo-.05||seen.t>youT+hi+.3)continue;const gap=seen.t-youT;
+    return{g,kind,pz,zones,cards,has,mine,lap,you,pickup,door,qspot,theirs,seg,seen,range,half,youT,gap,attempt,block,direct,tq,callAt}}
   return null}
 
 function generate(){const r=cgenerate({ncards:2,lo:2,hi:4.2});if(!r)return null;r.cards=r.cards.map(c=>DECK.find(d=>d.k===c.k));r.route=r.seg.filter(q=>!q.sit).map(q=>[q.x,q.y]);return r}
@@ -207,7 +216,7 @@ function draw(r){const P=v=>v*S;let s='';
   s+=`<circle cx="${P(r.mine.c[0]+.5)}" cy="${P(r.mine.c[1]+.5)}" r="${S*.42}" fill="none" stroke="#e2335c" stroke-width="4"/>`;
   svg.innerHTML=s;
   document.getElementById('f-see').textContent=r.seen.t.toFixed(1)+'s';document.getElementById('f-you').textContent=r.youT.toFixed(1)+'s';document.getElementById('f-gap').textContent=r.gap.toFixed(1)+'s';
-  document.getElementById('f-note').textContent=`Client enters by the ${r.door.name}. This was layout number ${r.attempt} tried; any café where your walk is under 24 steps is thrown away, and the client's queue is stretched or trimmed so a tidy run has 2 to 4 seconds to spare.`;
+  document.getElementById('f-note').textContent=`Client enters by the ${r.door.name}. This was layout number ${r.attempt} tried; any café where your walk is under 24 steps is thrown away, and the client's entrance is timed (a pause at the door, a counter visit, or a slightly brisker walk) so a tidy run has 2 to 4 seconds to spare.`;
   document.getElementById('cards').innerHTML=r.cards.map((c,i)=>`<div class="card"><i style="background:${c.c}">${i+1}</i><p><b>${c.n}.</b> ${c.d}</p></div>`).join('')}
 document.getElementById('deck').innerHTML=DECK.map(c=>`<div class="patch"><h3><span style="display:inline-block;width:12px;height:12px;border-radius:4px;background:${c.c};margin-right:8px"></span>${c.n}</h3><p>${c.d}</p></div>`).join('');
 function go(){const r=generate();if(r)draw(r)}
