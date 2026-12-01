@@ -55,18 +55,18 @@ li{margin:.2em 0}
 <section class="band"><div class="wrap">
   <div class="top">
     <div><h1>Level 3: the café<span class="dot">.</span></h1>
-    <p class="lede">A working prototype of the random café. Each shuffle builds a new layout from hand-made pieces, picks your seat, the client's door and route, and two event cards, then checks the race is winnable but tight before it lets you play it.</p></div>
+    <p class="lede">The same generator the game uses. Each shuffle builds a new layout from hand-made pieces, picks your seat, the client's door and route, and two event cards, then checks the race is winnable but tight before it lets you play it.</p></div>
     <button class="btn" id="shuffle">Shuffle café</button>
   </div>
   <div class="main">
-    <div class="plan"><svg id="plan" viewBox="0 0 960 680" aria-label="Top-down plan of a randomly generated café"></svg>
+    <div class="plan"><svg id="plan" viewBox="0 0 1240 960" aria-label="Top-down plan of a randomly generated café"></svg>
       <div class="legend"><span><em style="background:#e2335c"></em>Your dash back</span><span><em style="background:#4f86c6"></em>The client's route</span><span><em style="background:rgba(226,51,92,.3)"></em>Where they'd see your screen</span><span><em style="background:#5fb3a1"></em>Tables</span><span><em style="background:#c7b2dc"></em>Chairs</span><span><em style="background:#34405e"></em>Tall, blocks the view</span></div>
     </div>
     <div class="panel">
       <div class="patch"><h3>This café's race<span class="dot">.</span></h3>
         <div class="figs">
           <div class="fig"><b id="f-see">0s</b><span>client could see your screen</span></div>
-          <div class="fig"><b id="f-you">0s</b><span>your fastest dash and lock</span></div>
+          <div class="fig"><b id="f-you">0s</b><span>a tidy run back and lock</span></div>
           <div class="fig"><b id="f-gap" class="ok">0s</b><span>to spare, at best</span></div>
         </div>
         <p id="f-note" style="margin:.7em 0 0;font-size:13px"></p>
@@ -78,8 +78,8 @@ li{margin:.2em 0}
 
 <section class="band" style="padding-top:0"><div class="wrap grid3">
   <div class="patch"><h2>What changes each time<span class="dot">.</span></h2><ul>
-    <li>Six of ten café pieces, each flipped or turned at random.</li>
-    <li>Your seat, out of every chair in the room.</li>
+    <li>Twelve café pieces drawn from ten designs, each flipped at random.</li>
+    <li>Your seat, always in the far corner from the counter, so it's a proper journey.</li>
     <li>Which door the client uses, how long they queue and where they sit.</li>
     <li>Two event cards out of eight.</li>
     <li>Where the watcher and the pigeons turn up.</li></ul></div>
@@ -87,7 +87,7 @@ li{margin:.2em 0}
     <div class="medal"><i style="background:#d9a520"></i><p><b>Gold</b>: lock with 3 seconds or more to spare and your coffee intact.</p></div>
     <div class="medal"><i style="background:#b9b2a6"></i><p><b>Silver</b>: lock with your coffee intact, or 2 seconds to spare.</p></div>
     <div class="medal"><i style="background:#c98a5a"></i><p><b>Bronze</b>: lock before the client sees your screen.</p></div></div>
-  <div class="patch"><h2>Rush hour<span class="dot">.</span></h2><p>An optional mode: back-to-back random cafés until you're caught. Each café adds one event card and the client walks a little faster. Your best streak is shown on the title screen.</p><p>The daily café, where everyone gets the same layout, is one setting away: we pick the shuffle's starting number from the date.</p></div>
+  <div class="patch"><h2>Rush hour<span class="dot">.</span></h2><p>An optional mode: back-to-back random cafés until you're caught. Every other café adds an event card, the client walks a little faster and the margin shrinks. Your best streak is shown on the title screen.</p><p>The daily café, where everyone gets the same layout, is one setting away: we pick the shuffle's starting number from the date.</p></div>
 </div></section>
 
 <section class="band" style="padding-top:0"><div class="wrap">
@@ -97,8 +97,18 @@ li{margin:.2em 0}
 
 <script>
 {
-const W=24,H=17,S=40;
-const PIECES={
+const W=31,H=24,S=40,CW=W,CH=H;
+const DECK=[
+  {k:'spill',n:'Spilt latte',d:'A slippery patch on your way back. Run over it and you slip.',c:'#d9a520'},
+  {k:'waiter',n:'Tray run',d:'A waiter crosses the room with a full tray. Bump into them and you both go over.',c:'#5fb3a1'},
+  {k:'dog',n:'Dog on a long lead',d:'Tied to a chair, very friendly, a living tripwire.',c:'#c98a5a'},
+  {k:'wrong',n:'Wrong name called',d:'The barista shouts the wrong name. The client stops at the counter to argue about it.',c:'#2f7a4f'},
+  {k:'pram',n:'Pram parade',d:'A parent wheels a pram slowly along an aisle.',c:'#8e6bb5'},
+  {k:'loo',n:'Friend nips to the loo',d:'Nobody is guarding your laptop, so the client can see it from further away.',c:'#e2335c'},
+  {k:'queue',n:'Rush-hour queue',d:'Extra customers crowd the counter, so your way out is blocked.',c:'#4f86c6'},
+  {k:'phone',n:'Client takes a call',d:'They stop mid-room and turn on the spot while they talk, looking all around.',c:'#34405e'}];
+let seed=Date.now()%2147483647||7;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
+const CPIECES={
   'Communal table':["......","cccccc","tttttt","cccccc","......"],
   'Sofa nook':["######","cccccc",".tttt.","......","......"],
   'Two small tables':["......",".cc.cc",".tt.tt",".cc.cc","......"],
@@ -109,61 +119,64 @@ const PIECES={
   'Rug and armchairs':["......","......","..cc..","..tt..","......"],
   'Standing bar':["......","tttttt","......",".c..c.",".t..t."],
   'Window booth':["#..#..","c..c..","t..t..","c..c..","#..#.."]};
-const DECK=[
-  {k:'spill',n:'Spilt latte',d:'A slippery patch on your way back. Run over it and you slip.',c:'#d9a520'},
-  {k:'waiter',n:'Tray run',d:'A waiter crosses the room with a full tray. Bump into them and you both go over.',c:'#5fb3a1'},
-  {k:'dog',n:'Dog on a long lead',d:'Tied to a chair, very friendly, a living tripwire.',c:'#c98a5a'},
-  {k:'wrong',n:'Wrong name called',d:'The barista shouts the wrong name. The client stops to argue, which buys you 2 seconds.',c:'#2f7a4f'},
-  {k:'pram',n:'Pram parade',d:'A parent wheels a pram slowly along an aisle.',c:'#8e6bb5'},
-  {k:'loo',n:'Friend nips to the loo',d:'Nobody is guarding your laptop, so the client can see it from further away.',c:'#e2335c'},
-  {k:'queue',n:'Rush-hour queue',d:'Three extra customers crowd the counter, so your way out is blocked.',c:'#4f86c6'},
-  {k:'phone',n:'Client takes a call',d:'They stop mid-room and turn on the spot while they talk, looking all around.',c:'#34405e'}];
-let seed=Date.now()%2147483647||7;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;const pick=a=>a[Math.floor(rnd()*a.length)];
-
-function build(){
-  const g=[...Array(H)].map(()=>Array(W).fill(0));const kind=[...Array(H)].map(()=>Array(W).fill(''));
-  for(let x=0;x<W;x++){g[0][x]=3;g[H-1][x]=3}for(let y=0;y<H;y++){g[y][0]=3;g[y][W-1]=3}
-  for(let x=19;x<=21;x++)g[H-1][x]=0;for(let y=8;y<=10;y++)g[y][0]=0;
+const CDECK=[
+  {k:'spill',n:'Spilt latte',d:'A slippery patch on your way back.'},
+  {k:'waiter',n:'Tray run',d:'A waiter crosses the room. Bump them and you both go over.'},
+  {k:'dog',n:'Dog on a long lead',d:'Very friendly. Very hard to get away from.'},
+  {k:'wrong',n:'Wrong name called',d:'The client stops to argue at the counter.'},
+  {k:'pram',n:'Pram parade',d:'A pram trundles slowly along an aisle.'},
+  {k:'loo',n:'Friend nips to the loo',d:'Nobody minding your laptop, so the client sees it from further away.'},
+  {k:'queue',n:'Rush-hour queue',d:'A crowd at the counter blocks your way out.'},
+  {k:'phone',n:'Client takes a call',d:'They stop mid-room and look all around.'}];
+let crnd=rnd;const cpick=a=>a[Math.floor(crnd()*a.length)];const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(crnd()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+function cbuild(){
+  const g=[...Array(CH)].map(()=>Array(CW).fill(0)),kind=[...Array(CH)].map(()=>Array(CW).fill('')),pz=[...Array(CH)].map(()=>Array(CW).fill(''));
+  for(let x=0;x<CW;x++){g[0][x]=3;g[CH-1][x]=3}for(let y=0;y<CH;y++){g[y][0]=3;g[y][CW-1]=3}
+  for(let x=2;x<=4;x++)g[CH-1][x]=0;for(let y=11;y<=13;y++)g[y][0]=0;
   for(let x=1;x<=9;x++)for(let y=1;y<=2;y++){g[y][x]=1;kind[y][x]='counter'}
-  const names=Object.keys(PIECES).sort(()=>rnd()-.5).slice(0,6);const zones=[];
-  names.forEach((nm,i)=>{const c=i%3,r=Math.floor(i/3),ox=2+c*7,oy=5+r*6;let pat=PIECES[nm].slice();
-    if(rnd()<.5)pat=pat.slice().reverse();if(rnd()<.5)pat=pat.map(s=>s.split('').reverse().join(''));
-    zones.push({nm,ox,oy});pat.forEach((row,y)=>row.split('').forEach((ch,x)=>{const X=ox+x,Y=oy+y;if(ch==='#'){g[Y][X]=2;kind[Y][X]='tall'}else if(ch==='t'){g[Y][X]=1;kind[Y][X]='table'}else if(ch==='c'){g[Y][X]=1;kind[Y][X]='chair'}else if(ch==='p'){g[Y][X]=1;kind[Y][X]='pram'}}))});
-  return{g,kind,zones}}
-const free=(g,x,y,ok)=>x>=0&&y>=0&&x<W&&y<H&&(g[y][x]===0||(ok&&ok[0]===x&&ok[1]===y));
-function path(g,a,b,extra){const key=(x,y)=>y*W+x,prev=new Map(),dist=new Map(),q=[[a[0],a[1]]];dist.set(key(...a),0);
-  const D=[[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]];
+  const all=shuf(Object.keys(CPIECES)),names=shuf(all.concat([cpick(all),cpick(all)])),zones=[];
+  names.forEach((nm,i)=>{const c=i%4,r=Math.floor(i/4),ox=2+c*7,oy=5+r*6;let pat=CPIECES[nm].slice();
+    if(crnd()<.5)pat=pat.slice().reverse();if(crnd()<.5)pat=pat.map(s=>s.split('').reverse().join(''));zones.push({nm,ox,oy});
+    pat.forEach((row,y)=>row.split('').forEach((ch,x)=>{const X=ox+x,Y=oy+y;pz[Y][X]=nm;if(ch==='#'){g[Y][X]=2;kind[Y][X]='tall'}else if(ch==='t'){g[Y][X]=1;kind[Y][X]='table'}else if(ch==='c'){g[Y][X]=1;kind[Y][X]='chair'}else if(ch==='p'){g[Y][X]=1;kind[Y][X]='pram'}}))});
+  return{g,kind,pz,zones}}
+const cfree=(g,x,y,ok)=>x>=0&&y>=0&&x<CW&&y<CH&&(g[y][x]===0||(ok&&ok[0]===x&&ok[1]===y));
+function cpath(g,a,b,block){const key=(x,y)=>y*CW+x,prev=new Map(),dist=new Map(),q=[[a[0],a[1]]];dist.set(key(...a),0);const D=[[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]];
   while(q.length){let bi=0;for(let i=1;i<q.length;i++)if(dist.get(key(...q[i]))<dist.get(key(...q[bi])))bi=i;const [x,y]=q.splice(bi,1)[0];if(x===b[0]&&y===b[1])break;
-    for(const [dx,dy] of D){const nx=x+dx,ny=y+dy;if(!free(g,nx,ny,b)||(extra&&extra.has(key(nx,ny))))continue;if(dx&&dy&&(!free(g,x+dx,y)||!free(g,x,y+dy)))continue;
-      const nd=dist.get(key(x,y))+(dx&&dy?1.414:1);if(nd<(dist.has(key(nx,ny))?dist.get(key(nx,ny)):1e9)){dist.set(key(nx,ny),nd);prev.set(key(nx,ny),[x,y]);q.push([nx,ny])}}}
+    for(const [dx,dy] of D){const nx=x+dx,ny=y+dy;if(!cfree(g,nx,ny,b)||(block&&block.has(key(nx,ny))))continue;if(dx&&dy&&(!cfree(g,x+dx,y)||!cfree(g,x,y+dy)))continue;const nd=dist.get(key(x,y))+(dx&&dy?1.414:1);if(nd<(dist.has(key(nx,ny))?dist.get(key(nx,ny)):1e9)){dist.set(key(nx,ny),nd);prev.set(key(nx,ny),[x,y]);q.push([nx,ny])}}}
   if(!dist.has(key(...b)))return null;const pts=[b];let c=b;while(c[0]!==a[0]||c[1]!==a[1]){c=prev.get(key(...c));pts.unshift(c)}return{pts,len:dist.get(key(...b))}}
-function los(g,a,b){const n=Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])*4);for(let i=1;i<n;i++){const x=Math.floor(a[0]+(b[0]-a[0])*i/n),y=Math.floor(a[1]+(b[1]-a[1])*i/n);if(g[y]&&(g[y][x]===2||g[y][x]===3))return false}return true}
-function seats(g,kind){const out=[];for(let y=0;y<H;y++)for(let x=0;x<W;x++)if(kind[y][x]==='chair'){const t=[[1,0],[-1,0],[0,1],[0,-1]].find(([dx,dy])=>kind[y+dy]&&kind[y+dy][x+dx]==='table');if(t)out.push({c:[x,y],t:[x+t[0],y+t[1]]})}return out}
-
-function generate(){
-  for(let attempt=1;attempt<400;attempt++){
-    const {g,kind,zones}=build();const ss=seats(g,kind);if(ss.length<4)continue;
-    const cards=DECK.slice().sort(()=>rnd()-.5).slice(0,2);const has=k=>cards.some(c=>c.k===k);
-    const mine=pick(ss),lap=[mine.t[0]+.5,mine.t[1]+.5];
-    const pickup=[5,3];const block=new Set();if(has('queue')){[[4,3],[5,4],[6,3],[3,4]].forEach(([x,y])=>{if(!(x===5&&y===3))block.add(y*W+x)})}
-    const you=path(g,pickup,mine.c,block);if(!you||you.len<9)continue;
-    const door=rnd()<.5?{at:[20,16],name:'front door'}:{at:[0,9],name:'side door'};const qspot=[3+Math.floor(rnd()*5),3];
-    const others=ss.filter(s=>Math.hypot(s.c[0]-mine.c[0],s.c[1]-mine.c[1])>=5);if(!others.length)continue;const theirs=pick(others);
-    const p1=path(g,door.at,qspot),p2=path(g,qspot,theirs.c);if(!p1||!p2)continue;
-    const SPEED=2.3,queue=1.5+rnd()*2+(has('wrong')?2:0),range=has('loo')?5.5:4.3,half=(has('loo')?60:40)*Math.PI/180;
-    const route=[...p1.pts.map(p=>[p[0]+.5,p[1]+.5])];const route2=p2.pts.map(p=>[p[0]+.5,p[1]+.5]);
-    const seg=[];let t=0;const walk=(pts,start)=>{let tt=start;for(let i=1;i<pts.length;i++){const a=pts[i-1],b=pts[i],d=Math.hypot(b[0]-a[0],b[1]-a[1]),hd=Math.atan2(b[1]-a[1],b[0]-a[0]);for(let s=0;s<=d;s+=.25){seg.push({x:a[0]+(b[0]-a[0])*s/d,y:a[1]+(b[1]-a[1])*s/d,h:hd,t:tt+s/SPEED})}tt+=d/SPEED}return tt};
-    t=walk(route,0);const tq=t;
-    const ql=seg[seg.length-1];for(let s=0;s<queue;s+=.25)seg.push({x:ql.x,y:ql.y,h:-Math.PI/2,t:tq+s});
-    let t2=walk(route2,tq+queue);
-    if(has('phone')){const mid=Math.floor(seg.length*.7),m=seg[mid];const extra=[];for(let s=0;s<2;s+=.25)extra.push({x:m.x,y:m.y,h:m.h+s*Math.PI,t:m.t+s});seg.splice(mid,0,...extra);for(let i=mid+extra.length;i<seg.length;i++)seg[i].t+=2}
-    let seen=null;for(const s of seg){const dx=lap[0]-s.x,dy=lap[1]-s.y,d=Math.hypot(dx,dy);if(d>range)continue;let da=Math.atan2(dy,dx)-s.h;da=Math.atan2(Math.sin(da),Math.cos(da));if(Math.abs(da)>half)continue;if(!los(g,[s.x,s.y],lap))continue;seen=s;break}
-    if(!seen)continue;
-    const penalties=(has('spill')?.5:0)+(has('waiter')?.4:0)+(has('dog')?.4:0)+(has('pram')?.4:0);
-    const youT=.8+you.len/4.4+.7+penalties,gap=seen.t-youT;
-    if(gap<1.5||gap>5)continue;
-    return{g,kind,zones,cards,mine,lap,you,pickup,door,qspot,theirs,route:route.concat(route2),seen,range,half,youT,gap,attempt,block}}
+function clos(g,a,b){const n=Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])*4);for(let i=1;i<n;i++){const x=Math.floor(a[0]+(b[0]-a[0])*i/n),y=Math.floor(a[1]+(b[1]-a[1])*i/n);if(g[y]&&(g[y][x]===2||g[y][x]===3))return false}return true}
+function cseats(g,kind){const out=[];for(let y=0;y<CH;y++)for(let x=0;x<CW;x++)if(kind[y][x]==='chair'){const t=[[1,0],[-1,0],[0,1],[0,-1]].find(([dx,dy])=>kind[y+dy]&&kind[y+dy][x+dx]==='table');if(t)out.push({c:[x,y],t:[x+t[0],y+t[1]]})}return out}
+function cgenerate(o){const ncards=o.ncards||2,speed=2.3*(o.speedMul||1),lo=o.lo||1.5;
+  let cards=shuf(CDECK).slice(0,ncards),has=k=>cards.some(c=>c.k===k);
+  for(let attempt=1;attempt<900;attempt++){if(attempt%150===0){cards=shuf(CDECK).slice(0,ncards)}
+    const {g,kind,pz,zones}=cbuild();const ss=cseats(g,kind);
+    const corner=ss.filter(s=>s.c[0]>=19&&s.c[1]>=15);if(!corner.length)continue;
+    const mine=cpick(corner),lap=[mine.t[0]+.5,mine.t[1]+.5],pickup=[5,3],block=new Set();
+    if(has('queue'))[[3,4],[4,4],[6,4],[7,4],[7,3]].forEach(([x,y])=>block.add(y*CW+x));
+    const you=cpath(g,pickup,mine.c,block);if(!you||you.len<24)continue;
+    const door=crnd()<.5?{at:[0,12],name:'side door'}:{at:[3,CH-1],name:'back door'};const qspot=has('queue')?[8,3]:[2+Math.floor(crnd()*7),3];
+    const others=ss.filter(s=>{const d=Math.hypot(s.c[0]+.5-lap[0],s.c[1]+.5-lap[1]);return d>=2.5&&d<=7&&s.t+''!==mine.t+''});if(!others.length)continue;const theirs=cpick(others);
+    const p1=cpath(g,door.at,qspot),p2=cpath(g,qspot,theirs.c);if(!p1||!p2)continue;
+    const range=has('loo')?6.5:5,half=(has('loo')?60:40)*Math.PI/180,Qmin=has('wrong')?3:.8;
+    const r1=p1.pts.map(p=>[p[0]+.5,p[1]+.5]),r2=p2.pts.map(p=>[p[0]+.5,p[1]+.5]),end=r2[r2.length-1];let tq=0,callAt=-1;
+    const build=(queue,trim)=>{const seg=[];const walk=(pts,start)=>{let tt=start;for(let i=1;i<pts.length;i++){const a=pts[i-1],b=pts[i],d=Math.hypot(b[0]-a[0],b[1]-a[1]),hd=Math.atan2(b[1]-a[1],b[0]-a[0]);for(let s=0;s<d;s+=.2)seg.push({x:a[0]+(b[0]-a[0])*s/d,y:a[1]+(b[1]-a[1])*s/d,h:hd,t:tt+s/speed});tt+=d/speed}return tt};
+      tq=walk(r1,0);const ql=seg[seg.length-1]||{x:r1[0][0],y:r1[0][1],h:0};for(let s=0;s<queue;s+=.2)seg.push({x:ql.x,y:ql.y,h:-Math.PI/2,t:tq+s,q:1});
+      walk(r2,tq+queue);
+      if(has('phone')){const i0=seg.findIndex(s=>s.t>tq+queue),mid=Math.floor(i0+(seg.length-i0)*.6),m=seg[mid];const ex=[];for(let s=0;s<2.4;s+=.2)ex.push({x:m.x,y:m.y,h:m.h+s*Math.PI*.9,t:m.t+s,call:1});seg.splice(mid,0,...ex);for(let i=mid+ex.length;i<seg.length;i++)seg[i].t+=2.4;callAt=m.t}
+      for(let s=0;s<20;s+=.2)seg.push({x:end[0],y:end[1],h:Math.atan2(lap[1]-end[1],lap[0]-end[0]),t:seg[seg.length-1].t+.2,sit:1});
+      const out=seg.filter(s=>s.t>=trim-.001).map(s=>Object.assign({},s,{t:s.t-trim}));callAt-=trim;
+      let seen=null;for(const s of out){const dx=lap[0]-s.x,dy=lap[1]-s.y,d=Math.hypot(dx,dy);if(d>range)continue;let da=Math.atan2(dy,dx)-s.h;da=Math.atan2(Math.sin(da),Math.cos(da));if(Math.abs(da)>half)continue;if(!clos(g,[s.x,s.y],lap))continue;seen=s;break}
+      return{seg:out,seen}};
+    const pen=(has('spill')?.5:0)+(has('waiter')?.4:0)+(has('dog')?.4:0)+(has('pram')?.4:0);
+    const youT=.8+you.len/5+.7+pen,hi=o.hi||4,target=lo+crnd()*(hi-lo);
+    let b=build(Qmin,0);if(!b.seen||b.seen.sit||!b.seen.t)continue;
+    const delta=target-(b.seen.t-youT);let queue=Qmin,trim=0;if(delta>=0)queue+=delta;else trim=-delta;
+    if(trim>tq){const cut=trim-tq;if(cut>Qmin-.6)continue;queue=Qmin-cut;trim=tq}
+    b=build(queue,trim);const seg=b.seg,seen=b.seen;if(!seen||seen.sit||seen.t<youT+lo-.05)continue;const gap=seen.t-youT;
+    return{g,kind,pz,zones,cards,has,mine,lap,you,pickup,door,qspot,theirs,seg,seen,range,half,youT,gap,attempt,block,queue,tq,callAt}}
   return null}
+
+function generate(){const r=cgenerate({ncards:2,lo:2,hi:4.2});if(!r)return null;r.cards=r.cards.map(c=>DECK.find(d=>d.k===c.k));r.route=r.seg.filter(q=>!q.sit).map(q=>[q.x,q.y]);return r}
 
 const svg=document.getElementById('plan');
 function draw(r){const P=v=>v*S;let s='';
@@ -194,7 +207,7 @@ function draw(r){const P=v=>v*S;let s='';
   s+=`<circle cx="${P(r.mine.c[0]+.5)}" cy="${P(r.mine.c[1]+.5)}" r="${S*.42}" fill="none" stroke="#e2335c" stroke-width="4"/>`;
   svg.innerHTML=s;
   document.getElementById('f-see').textContent=r.seen.t.toFixed(1)+'s';document.getElementById('f-you').textContent=r.youT.toFixed(1)+'s';document.getElementById('f-gap').textContent=r.gap.toFixed(1)+'s';
-  document.getElementById('f-note').textContent=`Client enters by the ${r.door.name}. This was layout number ${r.attempt} tried; any café where your dash is under 9 steps, or with less than 1.5 or more than 5 seconds to spare, is thrown away.`;
+  document.getElementById('f-note').textContent=`Client enters by the ${r.door.name}. This was layout number ${r.attempt} tried; any café where your walk is under 24 steps is thrown away, and the client's queue is stretched or trimmed so a tidy run has 2 to 4 seconds to spare.`;
   document.getElementById('cards').innerHTML=r.cards.map((c,i)=>`<div class="card"><i style="background:${c.c}">${i+1}</i><p><b>${c.n}.</b> ${c.d}</p></div>`).join('')}
 document.getElementById('deck').innerHTML=DECK.map(c=>`<div class="patch"><h3><span style="display:inline-block;width:12px;height:12px;border-radius:4px;background:${c.c};margin-right:8px"></span>${c.n}</h3><p>${c.d}</p></div>`).join('');
 function go(){const r=generate();if(r)draw(r)}
