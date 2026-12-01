@@ -122,7 +122,11 @@ h2{font-size:2.5em}
 .stage:not(.touch) .t-only{display:none}
 #rotate{display:none;font:400 22px "Lilita One",sans-serif;color:var(--yellow);text-align:center}
 @media (pointer:coarse) and (orientation:portrait){#rotate{display:block}}
-@media (pointer:coarse) and (orientation:landscape){.foot{display:none}body{padding-block:6px}.stage{width:min(100%,calc((100svh - 14px) * 1.6))}}
+@media (pointer:coarse) and (orientation:landscape){.foot{display:none}body{padding:4px max(4px,env(safe-area-inset-right,0px)) 4px max(4px,env(safe-area-inset-left,0px))}.stage{width:100%;height:calc(100svh - 8px);aspect-ratio:auto;border-width:3px;border-radius:14px}.ov,.layer{font-size:clamp(8px,min(1.5cqw,2.5svh),19px)}}
+body.fs{padding:0;gap:0}
+body.fs .stage{width:100vw;height:100vh;height:100dvh;aspect-ratio:auto;border:0;border-radius:0;box-shadow:none}
+body.fs .foot,body.fs #rotate{display:none}
+body.fs .ov,body.fs .layer{font-size:clamp(8px,min(1.5cqw,2.5vh),19px)}
 #swipe{position:absolute;inset:12% 0 0 0;pointer-events:auto;touch-action:none}
 .pill.dl{gap:.6em}
 .dlbar{flex:1;height:1em;border-radius:1em;background:#3a2f7a;overflow:hidden;border:.12em solid #fff}
@@ -172,7 +176,7 @@ h2{font-size:2.5em}
       <div class="logo-wrap"><h1 class="logo">Lock Your Screen</h1><div class="lvl">The coffee run and the lunch break</div></div>
       <div class="email"><b>From: IT Team</b>Subject: Friendly reminder to lock your device<span class="stamp">YAWN</span></div>
       <div class="row" style="margin-top:1em"><span>I'm on a</span><span class="seg" role="group" aria-label="Computer type"><button id="os-mac" aria-pressed="true">Mac</button><button id="os-win" aria-pressed="false">Windows PC</button></span></div>
-      <div class="row"><button class="btn" id="b-play">Level 1</button><button class="btn teal" id="b-play2">Level 2</button><button class="btn ghost" id="b-tsettings">Settings</button></div>
+      <div class="row"><button class="btn" id="b-play">Level 1</button><button class="btn teal" id="b-play2">Level 2</button><button class="btn ghost" id="b-tsettings">Settings</button><button class="btn ghost fsb" id="b-fs">Full screen</button></div>
     </div>
   </div>
   <div class="ov" id="ov-phone" hidden>
@@ -251,7 +255,7 @@ h2{font-size:2.5em}
   <div class="ov clear prompt" id="ov-gate" hidden><div class="card"><h2>Tap your pass</h2><button class="btn teal" id="b-gate">Beep</button></div></div>
   <div class="ov clear prompt" id="ov-tail" hidden><div class="card"><h2>Someone's right behind you…</h2><div class="two"><button class="btn" id="b-badge">Badge, please!</button><button class="btn ghost" id="b-hold">Hold the gate</button></div></div></div>
   <div class="ov" id="ov-pause" hidden><div class="card center" style="max-width:18em"><h2>Paused</h2>
-    <div class="stack"><button class="btn" id="b-resume">Resume</button><button class="btn teal" id="b-settings">Settings</button><button class="btn ghost" id="b-menu">Main menu</button></div></div></div>
+    <div class="stack"><button class="btn" id="b-resume">Resume</button><button class="btn teal" id="b-settings">Settings</button><button class="btn ghost fsb" id="b-fs2">Full screen</button><button class="btn ghost" id="b-menu">Main menu</button></div></div></div>
   <div class="ov" id="ov-settings" hidden><div class="card" style="max-width:24em"><h2>Settings</h2>
     <div class="set"><b>Sound effects</b><div class="lv" id="lv-sfx" role="group" aria-label="Sound effects level"></div></div>
     <div class="set"><b>Music</b><div class="lv" id="lv-mus" role="group" aria-label="Music level"></div></div>
@@ -932,6 +936,15 @@ $('b-next').onclick=()=>{if(LEVEL===1)startL2()};
 reset();
 // keep the win card's next button honest
 new MutationObserver(()=>{const b=$('b-next');if(LEVEL===1){b.disabled=false;b.textContent='Level 2';b.className='btn teal'}else{b.disabled=true;b.textContent='Level 3 soon';b.className='btn off'}}).observe($('ov-win'),{attributes:true,attributeFilter:['hidden']});
+
+/* ---------- full screen ---------- */
+const fsOK=!!(document.fullscreenEnabled||document.webkitFullscreenEnabled);
+const fsEl=()=>document.fullscreenElement||document.webkitFullscreenElement;
+function fsLabel(){document.querySelectorAll('.fsb').forEach(b=>{b.hidden=!fsOK;b.textContent=fsEl()?'Exit full screen':'Full screen'})}
+function toggleFS(){try{if(fsEl()){(document.exitFullscreen||document.webkitExitFullscreen).call(document)}else{const el=document.documentElement;const r=(el.requestFullscreen||el.webkitRequestFullscreen).call(el,{navigationUI:'hide'});
+  const lockLand=()=>{try{if(isTouch&&screen.orientation&&screen.orientation.lock)screen.orientation.lock('landscape').catch(()=>{})}catch(e){}};if(r&&r.then)r.then(lockLand).catch(()=>{});else lockLand()}}catch(e){}}
+['fullscreenchange','webkitfullscreenchange'].forEach(ev=>document.addEventListener(ev,()=>{document.body.classList.toggle('fs',!!fsEl());fsLabel();setTimeout(resize,60)}));
+$('b-fs').onclick=toggleFS;$('b-fs2').onclick=toggleFS;fsLabel();
 
 /* ---------- boot ---------- */
 window.__lys={l2:()=>({sub:l2.sub,lane:l2.lane,dl:l2.dl,py:l2.py,phase:l2.phase,obs:OBS2.map(o=>({k:o.kind,x:o.x,z:o.z,hx:o.hx,hz:o.hz,j:o.jump,hit:o.hit}))}),get:()=>({music:wantTrack,state,x:pl.x,y:pl.y,g:gDist/GARY_LEN,t:elapsed,spill:pl.spill,chat:!!chat})};
