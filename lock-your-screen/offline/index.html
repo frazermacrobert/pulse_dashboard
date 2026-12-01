@@ -69,6 +69,7 @@ h2{font-size:2.5em}
 .center{text-align:center}
 #ov-brief{justify-content:flex-start;align-items:flex-end;background:none}
 #ov-brief .card{max-width:22em}
+#ov-brief2{justify-content:flex-start}
 .ctl{display:grid;grid-template-columns:auto 1fr;gap:.55em 1em;align-items:center;margin:.8em 0 .2em;font-size:1.05em}
 #ov-lock{align-items:flex-end;justify-content:flex-start}
 #ov-lock .card{max-width:21em;background:var(--yellow);animation:pop .35s cubic-bezier(.3,1.6,.6,1)}
@@ -402,7 +403,7 @@ const SOLIDS=[[0,-.15,40,.3],[-.15,0,.3,26],[39.85,0,.3,26],[0,25.85,40,.3],
  [31,3,6,1.6],[32.4,14.2,4,2],
  [9,19.85,21,.3],[29.85,20,.3,.7],[29.85,22.9,.3,3.1],
  [13,20.2,2.6,3.2],[17.8,22.6,2.6,3.2],[23,20.2,2.6,3.2],[27.6,22.6,1.8,3.2]];
-const CIRCLES=[[22,11,.5],[22,17.8,.8],[2.3,20.7,.42],[3.5,19.0,.42],[24,25.1,.4],[38.8,24.8,.5],[38.8,.9,.5]];
+const CIRCLES=[[1.1,1.1,.5],[22,17.8,.8],[2.3,20.7,.42],[3.5,19.0,.42],[24,25.1,.4],[38.8,24.8,.5],[38.8,.9,.5]];
 const CUPB={x:9,y:20,w:21,h:6};
 const WET={x:2.4,y:9,rx:1.5,ry:1.05};
 const CROWD={x:22,y:17.8,r:2.3};
@@ -558,7 +559,7 @@ let LEVEL=1,costT=0,costTxt='',cdT=0,rpT=0,replayFrom='ov-win',hintShown=false,a
 let state='title',pausedFrom='play',time=0,isMac=/Mac|iPhone|iPad/.test(navigator.platform||navigator.userAgent),usedFallback=false;
 let pl,kev,gDist=0,elapsed=0,chat=null,kevCool=0,kevLine=0,popT=0,popTxt='',meTxt='',meT=0,locked=false,camSwoop=0,caughtT=0,wonT=0,lockT=0,shake=0,slowmo=false,puddles=[];
 const keys=new Set();
-function reset(){pl={x:START.x,y:START.y,yaw:Math.PI*.75,spill:0,slip:0,inv:0,stun:0,moving:false,run:false,ph:0,vx:0,vy:0};kev={x:14.6,y:12,vy:2.2,yaw:0,ph:0};
+function reset(){pl={x:START.x,y:START.y,yaw:Math.PI*.75,spill:0,slip:0,inv:0,stun:0,moving:false,run:false,ph:0,vx:0,vy:0};kev={x:22,y:11,vx:1.6,yaw:0,ph:0};
   gDist=0;elapsed=0;chat=null;kevCool=0;popT=0;meT=0;locked=false;caughtT=0;wonT=0;lockT=0;shake=0;slowmo=false;usedFallback=false;
   puddles.forEach(p=>scene.remove(p));puddles=[];splash.visible=false;screenMat.map=chatTex;screenMat.needsUpdate=true;roof.visible=true;arrow.visible=false;usePersp=false;
   setFace(P,{});setFace(G,{stache:1,brow:.1,mouth:'flat'});setFace(K,{mouth:'smile',brow:.4,blush:1});P.rotation.set(0,0,0);G.rotation.x=0;
@@ -603,7 +604,7 @@ function updatePlayer(dt){
   let ix=(keys.has('ArrowRight')||keys.has('KeyD')?1:0)-(keys.has('ArrowLeft')||keys.has('KeyA')?1:0),iy=(keys.has('ArrowUp')||keys.has('KeyW')?1:0)-(keys.has('ArrowDown')||keys.has('KeyS')?1:0);
   if(joy.on&&Math.hypot(joy.x,joy.y)>.25){ix=joy.x;iy=-joy.y}
   let dx=ix*RIGHT.x+iy*UP.x,dy=ix*RIGHT.y+iy*UP.y;const moving=Math.hypot(ix,iy)>.01;pl.moving=moving;
-  if(moving){const an=Math.atan2(dy,dx),sa=Math.round(an/(Math.PI/4))*(Math.PI/4);if(Math.abs(an-sa)<.36){const m=Math.hypot(dx,dy);dx=Math.cos(sa)*m;dy=Math.sin(sa)*m}}
+  if(moving){const an=Math.atan2(dy,dx),sa=Math.round(an/(Math.PI/2))*(Math.PI/2);if(Math.abs(an-sa)<.36){const m=Math.hypot(dx,dy);dx=Math.cos(sa)*m;dy=Math.sin(sa)*m}}
   let run=keys.has('Space')||keys.has('ShiftLeft')||keys.has('ShiftRight')||touchRun||LEVEL===2;
   const dark=inCup(pl),inCrowd=Math.hypot(pl.x-CROWD.x,pl.y-CROWD.y)<CROWD.r;
   let sp=run?RUN:WALK;if(dark){sp=DARKS;run=false}if(inCrowd){sp=CROWDS;run=false;if(moving&&meT<=0)say('Sorry! Excuse me!',1)}
@@ -622,8 +623,8 @@ function updateKev(dt){
   if(chat){kev.yaw=Math.atan2(pl.x-kev.x,pl.y-kev.y);return}
   const d=Math.hypot(pl.x-kev.x,pl.y-kev.y);
   if(state==='play'&&kevCool<=0&&d<3.6&&!pl.slip){const a=Math.atan2(pl.y-kev.y,pl.x-kev.x);kev.x+=Math.cos(a)*2.7*dt;kev.y+=Math.sin(a)*2.7*dt;kev.yaw=Math.atan2(Math.cos(a),Math.sin(a));kev.ph+=dt*8}
-  else{kev.y+=kev.vy*dt;if(kev.y>17.4){kev.y=17.4;kev.vy=-Math.abs(kev.vy)}if(kev.y<10.8){kev.y=10.8;kev.vy=Math.abs(kev.vy)}kev.x+=(14.6-kev.x)*Math.min(1,dt*2);kev.yaw=kev.vy>0?0:Math.PI;kev.ph+=dt*7}
-  collide(kev,.35);kev.x=clamp(kev.x,13.5,19.5);kev.y=clamp(kev.y,9.5,19.2);
+  else{kev.x+=kev.vx*dt;if(kev.x>24.2){kev.x=24.2;kev.vx=-Math.abs(kev.vx)}if(kev.x<19.8){kev.x=19.8;kev.vx=Math.abs(kev.vx)}kev.y+=(11-kev.y)*Math.min(1,dt*2);kev.yaw=kev.vx>0?Math.PI/2:-Math.PI/2;kev.ph+=dt*7}
+  collide(kev,.35);kev.x=clamp(kev.x,17.5,26.5);kev.y=clamp(kev.y,8.8,13.4);
   if(state==='play'&&!chat&&kevCool<=0&&!pl.slip&&d<.95){vib(80);chat={n:0,t:0,next:0,h:0};keys.clear();setFace(K,{mouth:'talk',brow:.7,blush:1});$('b-mash').hidden=false}
 }
 function enterLock(){state='lock';if(LEVEL===1){pl.x=CHAIR.x;pl.y=CHAIR.y;pl.yaw=Math.PI}else{pl.yaw=Math.atan2(CHAIR.x-pl.x,CHAIR.y-pl.y)}pl.moving=false;lockT=0;keys.clear();show('ov-lock');$('b-fallback').hidden=true;goal.x=34.2;goal.z=16;goal.h=3.6;setFace(P,{eyes:'wide',mouth:'o',brow:.6,sweat:1,look:[0,-1]})}
@@ -652,7 +653,7 @@ function update(dt){
   arrow.position.y=2.6+Math.sin(time*5)*.25;arrow.rotation.y=time*2;
   ring.material.opacity=.35+.25*Math.sin(time*6);
   // watcher always faces the player
-  const wh=WATCH.userData.home||[22,11];const wy=Math.atan2(pl.x-wh[0],pl.y-wh[1]);let dy=wy-WATCH.rotation.y;dy=Math.atan2(Math.sin(dy),Math.cos(dy));WATCH.rotation.y+=dy*Math.min(1,dt*6);
+  const wh=WATCH.userData.home||[1.1,1.1];const wy=Math.atan2(pl.x-wh[0],pl.y-wh[1]);let dy=wy-WATCH.rotation.y;dy=Math.atan2(Math.sin(dy),Math.cos(dy));WATCH.rotation.y+=dy*Math.min(1,dt*6);
   if(LEVEL===2)l2Ambient(dt);
   if(state==='title'||state==='phone'||state==='brief'){updateKev(dt);gDist=state==='title'?(time*2.4)%37:0;return}
   if(LEVEL===2){l2Update(dt);return}
@@ -767,6 +768,7 @@ addEventListener('blur',away);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)away();else back()});
 
 /* ---------- level 2: the lunch break ---------- */
+const _l2start=scene.children.length;
 const ZC=70,LANES=[ZC-1.8,ZC,ZC+1.8],L2SPEED=7.5,DL_TIME=40,X_START=-10,X_DOOR=124.5,CROSS={x0:57,x1:63,stop:56.3};
 const xs=t=>t<=9.4?(t-2)*L2SPEED:63+(t-11)*L2SPEED;
 let l2={sub:'street',lane:1,dl:0,py:0,vy:0,stun:0,slowT:0,slowF:1,texts:0,pips:0,pipT:0,beat:-1,held:null,lunch:true,green:false,sink:0,phase:0,doorWait:0,tw:null,anim:0,smsT:0,flood:0,floodT:0,wonLine:'',wait:false};
@@ -845,6 +847,7 @@ const coatBody=add(new T.ConeGeometry(.5,1.5,12),M('#8a5a3b'),0,.75,0,coat,true)
 const coatHead=pigeon();coatHead.scale.setScalar(1.4);coatHead.position.set(-.05,1.25,0);coatHead.rotation.y=Math.PI;coat.add(coatHead);
 outline(add(new T.CylinderGeometry(.32,.32,.04,16),M('#4b3426'),0,1.85,0,coat,true),1.06);outline(add(new T.CylinderGeometry(.18,.2,.25,12),M('#4b3426'),0,1.98,0,coat,true),1.06);
 const stackBirds=[0,1,2].map(i=>{const p=pigeon();p.scale.setScalar(1.3);scene.add(p);p.visible=false;return p});
+const STREET_OBJS=scene.children.slice(_l2start);
 // the stranger at your desk
 const S=person({body:'#46506a',skin:'#e8b48f',hair:'#46506a',style:'hood',crisps:1,face:{eyes:'shades',mouth:'smirk'},legs:'#2a2f45'});
 const visTex=canvasTex(128,96,(g)=>{g.fillStyle='#fff';g.fillRect(0,0,128,96);g.fillStyle='#1d1442';g.font='italic 900 30px Nunito, sans-serif';g.textAlign='center';g.fillText('VISITOR?',64,58)});
@@ -861,8 +864,8 @@ const PIPS=[[.25,'Meanwhile… he cracks his knuckles.'],[.5,'Meanwhile… feet 
 const FLOOD=['??','Unsubscribe me','WHO IS THIS','Is this a phishing test?','My lawyer is copied in','Sandra here again. Furious.','Please explain','Not paying this'];
 
 function levelSetup(){
-  const two=LEVEL===2;G.visible=!two;S.visible=two;coat.visible=false;stackBirds.forEach(b=>b.visible=false);
-  WATCH.userData.home=two?[-7.6,ZC-2.4]:[22,11];placeP(WATCH,WATCH.userData.home[0],WATCH.userData.home[1],0);
+  const two=LEVEL===2;STREET_OBJS.forEach(o=>o.visible=two);G.visible=!two;S.visible=two;coat.visible=false;stackBirds.forEach(b=>b.visible=false);
+  WATCH.userData.home=two?[-7.6,ZC-2.4]:[1.1,1.1];placeP(WATCH,WATCH.userData.home[0],WATCH.userData.home[1],0);
   const i=CIRCLES.findIndex(c=>c[3]==='s');if(i>=0)CIRCLES.splice(i,1);if(two)CIRCLES.push([CHAIR.x,CHAIR.y,.55,'s']);
   if(P.userData.cup)P.userData.cup.visible=!two;if(P.userData.sand)P.userData.sand.visible=two;
   $('pip').hidden=true;$('sms').hidden=true;$('flood').innerHTML='';$('rbanner').hidden=true;$('cdown').hidden=true;costT=0;P.visible=true;if(fx){fx.lock.visible=false;fx.conf.forEach(c=>c.m.visible=false);fxT=-1}$('flash').style.opacity=0;$('tail-note').hidden=true;
