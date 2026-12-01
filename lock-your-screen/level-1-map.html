@@ -67,7 +67,7 @@ td.n{white-space:nowrap;font-variant-numeric:tabular-nums}
       <li><b>Kitchen.</b> You start at the coffee machine with a full cup. Two people queue in the way, a gentle start that teaches how coffee sloshes.</li>
       <li><b>Corridor.</b> Meeting-room doors swing open, the cleaner's trolley rolls across, and the floor is wet. Fast and twitchy.</li>
       <li><b>Window run.</b> A clear breather along the glass where you see Gary outside, getting closer. A mysterious festive watcher stands in the corner at the bend.</li>
-      <li><b>Open plan.</b> The route choice: the top aisle or straight through the middle. Kev patrols the crossroads and the birthday crowd blocks the lower aisle. The dark supplies cupboard is reached from the kitchen.</li>
+      <li><b>Open plan.</b> The route choice: the top aisle or straight through the middle. A birthday party fills the top aisle, tempting you to cut down early, straight past Kev at the crossroads. The dark supplies cupboard is reached from the kitchen.</li>
       <li><b>Final stretch.</b> Reception and your desk. Gary comes in through the front door, so the last few seconds are a straight race.</li>
     </ol>
   </div>
@@ -91,7 +91,7 @@ const plan=document.getElementById('plan');
 const NS='http://www.w3.org/2000/svg';
 const ROUTES={
   common:[[2.5,23],[2.5,16.5],[2.5,2.5],[13,2]],
-  top:{name:'Top aisle',col:'#ff7a2f',pts:[[22,4.5],[30,4.5],[31.5,11],[33.6,16.6]],risk:'Crosses reception right where Gary walks in.'},
+  top:{name:'Top aisle',col:'#ff7a2f',pts:[[22,4.5],[30,4.5],[31.5,11],[33.6,16.6]],risk:'Squeeze through the birthday party, then cross reception right where Gary walks in.'},
   mid:{name:'Through the middle',col:'#ff3d7f',pts:[[14.8,11],[20.5,9.6],[23.5,12.4],[29,12],[33.4,16.8]],risk:'Straight past Kev at the crossroads. Get too close and you hear about his weekend.'},
   cup:{name:'Supplies shortcut',col:'#18c3b0',full:[[2.5,23],[9,22.5],[11,22.5],[12.5,24.5],[16,24.5],[17,21.2],[21,21.2],[22,24.5],[26,24.5],[27,21.2],[30,21.8],[31.5,20.5],[33.4,18.8]],dark:[1,10],risk:'Skips the corridor, but it is pitch dark, you can only walk, and the crates make you zigzag.'}
 };
@@ -125,8 +125,8 @@ svg+=`<rect x="${X(.8)}" y="${Y(13.4)}" width="${X(2)}" height="${Y(1.2)}" rx="5
 // desk banks
 [[16,5.8],[24,5.8],[16,13.4],[24,13.4]].forEach(([x,y])=>{svg+=`<rect x="${X(x)}" y="${Y(y)}" width="${X(4.2)}" height="${Y(2.6)}" rx="8" fill="#18c3b0" stroke="#1d1442" stroke-width="3"/>`;for(const dx of[1,3.2])svg+=`<rect x="${X(x+dx-.5)}" y="${Y(y+.8)}" width="${X(1)}" height="${Y(1)}" rx="3" fill="#1d1442"/>`});
 // crowd
-svg+=`<circle cx="${X(22)}" cy="${Y(17.8)}" r="${X(2)}" fill="#ff3d7f" opacity=".18"/><circle cx="${X(22)}" cy="${Y(17.8)}" r="${X(.8)}" fill="#fff" stroke="#1d1442" stroke-width="3"/>`;
-for(let i=0;i<6;i++){const a=i/6*6.283;svg+=`<circle cx="${X(22+Math.cos(a)*1.5)}" cy="${Y(17.8+Math.sin(a)*1.4)}" r="10" fill="${['#ff7a2f','#3b5bff','#3ddc84','#ffd23f','#9b5de5','#ff3d7f'][i]}" stroke="#1d1442" stroke-width="3"/>`}
+svg+=`<circle cx="${X(22)}" cy="${Y(2.9)}" r="${X(2.6)}" fill="#ff3d7f" opacity=".18"/><circle cx="${X(22)}" cy="${Y(2.9)}" r="${X(.8)}" fill="#fff" stroke="#1d1442" stroke-width="3"/><text x="${X(22)}" y="${Y(6.4)}" font-size="15" text-anchor="middle" fill="#1d1442">Party</text>`;
+for(let i=0;i<6;i++){const a=i/6*6.283;svg+=`<circle cx="${X(22+Math.cos(a)*1.7)}" cy="${Y(2.9+Math.sin(a)*1.35)}" r="10" fill="${['#ff7a2f','#3b5bff','#3ddc84','#ffd23f','#9b5de5','#ff3d7f'][i]}" stroke="#1d1442" stroke-width="3"/>`}
 // Kev patrol
 svg+=`<path d="M${X(19.8)} ${Y(11)} H${X(24.2)}" stroke="#3ddc84" stroke-width="4" stroke-dasharray="3 7" stroke-linecap="round"/><circle cx="${X(22)}" cy="${Y(11)}" r="12" fill="#3ddc84" stroke="#1d1442" stroke-width="3"/><text x="${X(22)}" y="${Y(12.6)}" font-size="15" text-anchor="middle" fill="#1d1442">Kev</text>`;
 // cupboard
