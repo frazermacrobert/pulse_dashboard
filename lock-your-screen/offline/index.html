@@ -62,9 +62,10 @@ h2{font-size:2.5em}
 @keyframes pop{from{transform:scale(.6);opacity:0}to{transform:none;opacity:1}}
 .center{text-align:center}
 #ov-brief{justify-content:flex-start;align-items:flex-end;background:none}
-#ov-brief .card{max-width:22em}
+#ov-brief .card{max-width:27em}
 #ov-brief2{justify-content:flex-start}
-.ctl{display:grid;grid-template-columns:auto 1fr;gap:.55em 1em;align-items:center;margin:.8em 0 .2em;font-size:1.05em}
+.ctl{display:grid;grid-template-columns:minmax(0,auto) minmax(7.5em,1fr);gap:.6em 1em;align-items:center;margin:.8em 0 .2em;font-size:1em}
+.ctl .keys{gap:.2em}.ctl .kc{font-size:.9em}.ctl .plus{margin:0 .1em}
 #ov-lock{align-items:flex-end;justify-content:flex-start}
 #ov-lock .card{max-width:21em;background:var(--yellow);animation:pop .35s cubic-bezier(.3,1.6,.6,1)}
 #ov-lock .keys{font-size:1.5em;margin-top:.3em}
@@ -181,6 +182,7 @@ body.fs .ov,body.fs .layer{font-size:clamp(12px,min(1.5cqw,2.5vh),19px)}
     <div class="hud" id="hud" hidden><button class="pbtn" id="b-pause" aria-label="Pause"><i></i><i></i></button><div class="pill dl" id="dlpill" style="flex:1" hidden><span>Download</span><span class="dlbar"><i id="dlfill"></i></span><b id="dlpct">0%</b></div><div class="pill" id="gpill" style="flex:1"><div class="track" id="track"><span class="gary" id="gicon"></span></div><span class="lap" id="hlap"></span></div><div class="pill" id="spill"><span>Slosh</span><span class="slosh"><i id="slosh"></i></span></div></div>
     <div class="w bub" id="b-kev" hidden></div>
     <div class="w bub" id="b-gary" hidden></div>
+    <div class="w bub y" id="b-cop" hidden></div>
     <div class="w bub y" id="b-me" hidden></div>
     <div class="w pop" id="b-pop" hidden></div>
     <div class="w mash" id="b-mash" hidden></div>
@@ -602,8 +604,10 @@ function musicStep(dt){Object.values(TRACKS).forEach(t=>{const tgt=state==='paus
 let LEVEL=1,costT=0,costTxt='',cdT=0,rpT=0,replayFrom='ov-win',hintShown=false,awayAt=0,fxT=-1;
 let state='title',pausedFrom='play',time=0,isMac=/Mac|iPhone|iPad/.test(navigator.platform||navigator.userAgent),usedFallback=false;
 let pl,kev,gDist=0,elapsed=0,chat=null,kevCool=0,kevLine=0,popT=0,popTxt='',meTxt='',meT=0,locked=false,camSwoop=0,caughtT=0,wonT=0,lockT=0,shake=0,slowmo=false,puddles=[];
-const keys=new Set();
-function reset(){pl={x:START.x,y:START.y,yaw:Math.PI*.75,spill:0,slip:0,inv:0,stun:0,moving:false,run:false,ph:0,vx:0,vy:0};kev={x:22,y:11,vx:1.6,yaw:0,ph:0};
+const keys=new Set(),lastDown={};
+const RUNKEYS=['Space','ShiftLeft','ShiftRight'];
+function runHeld(){const now=performance.now();return RUNKEYS.some(k=>keys.has(k)&&now-(lastDown[k]||0)<4000)}
+function reset(){keys.clear();if(typeof tr!=='undefined'){touchRun=false;tr.classList.remove('on')}pl={x:START.x,y:START.y,yaw:Math.PI*.75,spill:0,slip:0,inv:0,stun:0,moving:false,run:false,ph:0,vx:0,vy:0};kev={x:22,y:11,vx:1.6,yaw:0,ph:0};
   gDist=0;elapsed=0;chat=null;kevCool=0;popT=0;meT=0;locked=false;caughtT=0;wonT=0;lockT=0;shake=0;slowmo=false;usedFallback=false;
   puddles.forEach(p=>scene.remove(p));puddles=[];splash.visible=false;screenMat.map=chatTex;screenMat.needsUpdate=true;roof.visible=true;arrow.visible=false;usePersp=false;
   setFace(P,{});setFace(G,{stache:1,brow:.1,mouth:'flat'});setFace(K,{mouth:'smile',brow:.4,blush:1});P.rotation.set(0,0,0);G.rotation.x=0;
@@ -623,6 +627,8 @@ const joyEnd=e=>{if(e.pointerId!==joy.id)return;joy.on=false;joy.x=joy.y=0;kn.st
 jz.addEventListener('pointerup',joyEnd);jz.addEventListener('pointercancel',joyEnd);
 tr.addEventListener('pointerdown',e=>{e.preventDefault();touchRun=true;tr.classList.add('on');if(state==='play'&&chat){chat.n++;sfx.mash()}});
 ['pointerup','pointercancel','pointerleave'].forEach(ev=>tr.addEventListener(ev,()=>{touchRun=false;tr.classList.remove('on')}));
+let runId=null;tr.addEventListener('pointerdown',e=>{runId=e.pointerId});
+addEventListener('pointerup',e=>{if(touchRun&&e.pointerId===runId){touchRun=false;tr.classList.remove('on')}});
 
 /* ---------- collision ---------- */
 function dynamicSolids(){const out=[];doors.forEach(d=>{if(d.open>.35)out.push([4-2.2*d.open,d.y0,2.2*d.open,.3])});out.push([TROL.x,TROL.y-TROL.h/2,TROL.w,TROL.h]);return out}
@@ -649,7 +655,7 @@ function updatePlayer(dt){
   if(joy.on&&Math.hypot(joy.x,joy.y)>.25){ix=joy.x;iy=-joy.y}
   let dx=ix*RIGHT.x+iy*UP.x,dy=ix*RIGHT.y+iy*UP.y;const moving=Math.hypot(ix,iy)>.01;pl.moving=moving;
   if(moving){const an=Math.atan2(dy,dx),sa=Math.round(an/(Math.PI/2))*(Math.PI/2);if(Math.abs(an-sa)<.36){const m=Math.hypot(dx,dy);dx=Math.cos(sa)*m;dy=Math.sin(sa)*m}}
-  let run=keys.has('Space')||keys.has('ShiftLeft')||keys.has('ShiftRight')||touchRun||LEVEL===2;
+  let run=runHeld()||touchRun||LEVEL===2;
   const dark=inCup(pl),inCrowd=Math.hypot(pl.x-CROWD.x,pl.y-CROWD.y)<CROWD.r;
   let sp=run?RUN:WALK;if(dark){sp=DARKS;run=false}if(inCrowd){sp=CROWDS;run=false;if(moving&&meT<=0)say('Sorry! Excuse me!',1)}
   pl.run=run&&moving;
@@ -745,7 +751,8 @@ function overlays(){
   put('b-cost',pl.x,(LEVEL===2&&l2.sub!=='office')?1.8:2.0,pl.y,costT>0&&state==='play',costTxt);
   put('l-kev',kev.x,2.4,kev.y,intro);if(LEVEL===2)put('l-you',pl.x,2.3,pl.y,state==='brief');
   if(chat){put('b-mash',pl.x,-.1,pl.y,true);const el=$('b-mash');const h=(isTouch?'Mash or hold Run ':'Mash or hold Space ')+[0,1,2,3,4,5].map(i=>`<span class="${i<chat.n?'on':''}"></span>`).join('');if(el.innerHTML!==h)el.innerHTML=h}
-  const arrived=gDist>=GARY_LEN-.01;if(LEVEL===2)put('b-gary',S.position.x,2.1,S.position.z,(state==='won'&&wonT>.3)||(state==='replay'&&rpT>4.4&&rpT<6.6),'…it wants a password.');else put('b-gary',g.x,2.9,g.y,(state==='won'||state==='replay')&&arrived,'Locked. Lovely.');
+  const arrived=gDist>=GARY_LEN-.01;if(LEVEL===2)put('b-gary',S.position.x,2.1,S.position.z,(state==='won'&&wonT>.3&&wonT<2.2)||(state==='replay'&&rpT>4.4&&rpT<6.6),'…it wants a password.');else put('b-gary',g.x,2.9,g.y,(state==='won'||state==='replay')&&arrived,'Locked. Lovely.');
+  put('b-cop',COPS[0].position.x,2.3,COPS[0].position.z,LEVEL===2&&state==='won'&&wonT>2.6&&wonT<4.6,'Right, sunshine. You\'re nicked.');
   // Gary off-screen arrow
   if(LEVEL===1&&state==='play'&&camSwoop>=1){const p=scr(g.x,1.2,g.y);const off=p.x<3||p.x>97||p.y<10||p.y>97;const e=$('edge');e.hidden=!off;if(off){const cx=clamp(p.x,7,93),cy=clamp(p.y,16,92);e.style.left=cx+'%';e.style.top=cy+'%';$('edge-i').style.transform=`rotate(${Math.atan2(p.y-50,p.x-50)*180/Math.PI+90}deg)`}}else $('edge').hidden=true;
   // darkness in the cupboard
@@ -794,6 +801,7 @@ $('b-mute').onclick=()=>{muted=!muted;$('b-mute').textContent=muted?'Sound off':
 
 /* ---------- input ---------- */
 addEventListener('keydown',e=>{
+  lastDown[e.code]=performance.now();
   if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space'].includes(e.code)&&(state==='play'||state==='lock'))e.preventDefault();
   if((e.code==='Escape'||e.code==='KeyP')&&!e.repeat){if(state==='play'){pauseGame();return}if(state==='paused'&&!$('ov-pause').hidden){resumeGame();return}}
   if(LEVEL===2&&state==='play'&&l2.sub!=='office'&&!e.repeat){if(l2Key(e.code)){e.preventDefault();return}}
@@ -909,7 +917,7 @@ const PIPS=[[.25,'Meanwhile… he cracks his knuckles.'],[.5,'Meanwhile… feet 
 const FLOOD=['??','Unsubscribe me','WHO IS THIS','Is this a phishing test?','My lawyer is copied in','Sandra here again. Furious.','Please explain','Not paying this'];
 
 function levelSetup(){
-  const two=LEVEL===2;STREET_OBJS.forEach(o=>o.visible=two);G.visible=!two;S.visible=two;coat.visible=false;stackBirds.forEach(b=>b.visible=false);
+  const two=LEVEL===2;STREET_OBJS.forEach(o=>o.visible=two);if(typeof COPS!=='undefined')COPS.forEach(c=>c.visible=false);G.visible=!two;S.visible=two;coat.visible=false;stackBirds.forEach(b=>b.visible=false);
   WATCH.userData.home=two?[-7.6,ZC-2.4]:[1.1,1.1];placeP(WATCH,WATCH.userData.home[0],WATCH.userData.home[1],0);
   const i=CIRCLES.findIndex(c=>c[3]==='s');if(i>=0)CIRCLES.splice(i,1);if(two)CIRCLES.push([CHAIR.x,CHAIR.y,.55,'s']);
   if(P.userData.cup)P.userData.cup.visible=!two;if(P.userData.sand)P.userData.sand.visible=two;
@@ -997,14 +1005,13 @@ function l2Update(dt){
   if(state==='play'){slowmo=!RM&&l2.sub==='office'&&l2.dl>.88&&Math.hypot(pl.x-CHAIR.x,pl.y-CHAIR.y)<6;$('vig').style.opacity=slowmo?1:0}else if(state!=='caught')slowmo=false;
   if(state==='play'){if(l2.sub==='street')streetStep(dt);else if(l2.sub!=='office')doorStep(dt);else{updatePlayer(dt);updateKev(dt)}}
   if(state==='lock')updateKev(dt);
-  if(state==='won'){wonT+=dt;if(wonT>.8){const path=[[CHAIR.x,CHAIR.y],[38.3,17.4],[38.3,2.6],[35.5,.6]];const d=(wonT-.8)*2.2;const q=along(path,d);placeP(S,q.x,q.y,q.yaw);S.position.y=0;S.rotation.x=0;walkAnim(S,time*8,.6);S.userData.crisps.visible=false}
-    if(wonT>.7)goal.h=4.6;if(wonT>3.4&&$('ov-win').hidden)show('ov-win')}
+  if(state==='won'){wonT+=dt;if(wonT>.7&&wonT<3.4)goal.h=4.6;escortStep(wonT);if(wonT>5.4&&$('ov-win').hidden)show('ov-win')}
   if(state==='caught'){caughtT+=dt;l2.floodT-=dt;if(l2.floodT<=0&&l2.flood<FLOOD.length&&caughtT>.6){const d=document.createElement('div');d.textContent=FLOOD[l2.flood];$('flood').appendChild(d);l2.flood++;l2.floodT=.22;sfx.ping()}
     if(caughtT>3.2&&$('ov-fail').hidden){show('ov-fail');music('menu');$('cut').hidden=true;$('smsg').hidden=true;$('flood').innerHTML=''}}
 }
 function l2Win(fb){usedFallback=!!fb;locked=true;state='won';wonT=0;hide('ov-lock');sfx.win();music('menu',true);
   screenMat.map=lockTex;screenMat.needsUpdate=true;setFace(P,{mouth:'grin',eyes:'shut',blush:1,brow:.5});setFace(S,{eyes:'shades',mouth:'wobble',sweat:1});$('pip').hidden=true;$('sms').hidden=true;
-  $('win-lv').textContent='Level 2: The lunch break';$('win-stat').textContent='Download stopped at '+Math.floor(l2.dl*100)+'%';$('win-msg').textContent='The stranger got nothing but your crisps.';$('win-note').hidden=!usedFallback;$('end-t').textContent=elapsed.toFixed(1)+'s';
+  $('win-lv').textContent='Level 2: The lunch break';$('win-stat').textContent='Download stopped at '+Math.floor(l2.dl*100)+'%';$('win-msg').textContent='The stranger got nothing but your crisps, and the police took it from here.';$('win-note').hidden=!usedFallback;$('end-t').textContent=elapsed.toFixed(1)+'s';
   const tn=$('tail-note');tn.hidden=l2.held==null;tn.textContent=l2.held?'You held the gate for three pigeons in a trench coat. Always check who is behind you.':'You stopped the trench coat at the gate. Good instincts. Security star earned.';
   goal.x=34.4;goal.z=15.6;goal.h=2.7;startFx()}
 function caught2(){vib(250);$('fail-lv').textContent='Level 2: The lunch break';$('fail-stat').textContent=(l2.sub==='office'?Math.hypot(pl.x-CHAIR.x,pl.y-CHAIR.y):l2.sub==='street'?(X_DOOR-pl.x)+17:17).toFixed(1)+' metres from your desk';music(null);state='caught';caughtT=0;l2.flood=0;l2.floodT=0;['ov-lock','ov-door','ov-gate','ov-tail'].forEach(hide);$('pip').hidden=true;$('sms').hidden=true;sfx.fail();
@@ -1051,6 +1058,29 @@ $('b-next').onclick=()=>{if(LEVEL===1)startL2()};
 reset();
 // keep the win card's next button honest
 new MutationObserver(()=>{const b=$('b-next');if(LEVEL===1){b.disabled=false;b.textContent='Level 2';b.className='btn teal'}else{b.disabled=true;b.textContent='Level 3 soon';b.className='btn off'}}).observe($('ov-win'),{attributes:true,attributeFilter:['hidden']});
+
+/* ---------- the police arrive (level 2 win) ---------- */
+var COPS=[0,1].map(i=>{const c=person({body:'#1f2a44',skin:i?'#8d5a3b':'#f2c4a0',hair:'#2b1a12',style:'short',legs:'#1f2a44',face:{mouth:'flat',brow:.3}});
+  const u=c.userData,R=u.R/1.1;const hel=new T.Group();hel.position.set(0,R*.55,-.02);u.head.add(hel);
+  const dome=add(new T.SphereGeometry(R*1.08,24,16,0,Math.PI*2,0,Math.PI*.62),M('#1d2236'),0,0,0,hel,true);dome.scale.set(1.08,1.55,1.05);
+  const brim=add(new T.CylinderGeometry(R*1.2,R*1.22,.05,24),M('#1d2236'),0,-R*.12,0,hel,true);
+  add(new T.SphereGeometry(.07,10,8),plainM('#d8dde6',{roughness:.3,metalness:.6}),0,R*.6,R*1.12,hel);add(sph(.05,8,6),M('#1d2236'),0,R*1.62,0,hel);
+  add(wobble(new T.CylinderGeometry(.36,.41,.46,20,2),.02),M('#d9e04a'),0,1.0,0,c,true);[.86,1.12].forEach(y=>add(new T.CylinderGeometry(.415,.415,.05,20,1,true),plainM('#cfd6df',{roughness:.35,metalness:.4,side:T.DoubleSide}),0,y,0,c));
+  c.visible=false;return c});
+Object.assign(sfx,{siren(){[0,1,2,3].forEach(i=>tone(i%2?620:830,.32,'square',i*.34,.035))}});
+let sirenDone=false;
+function escortStep(t){
+  const flank=[[33.2,18.0],[35.6,18.0]];
+  if(t<1.0){COPS.forEach(c=>c.visible=false);sirenDone=false;return}
+  COPS.forEach(c=>c.visible=true);if(!sirenDone){sirenDone=true;sfx.siren()}
+  if(t<2.6){const k=(t-1)/1.6;COPS.forEach((c,i)=>{const path=[[38.3,9+i*.8],[38.3,16.6],flank[i]],L=plen(path),q=along(path,Math.min(L,k*L));placeP(c,q.x,q.y,q.yaw);walkAnim(c,time*16,1,false);setFace(c,{mouth:'o',brow:.7})});
+    placeP(S,CHAIR.x,CHAIR.y,Math.PI);S.position.y=.05;setFace(S,{eyes:'shades',mouth:'wobble',sweat:1});pose(S,{ax0:-.3,ax1:-.3});return}
+  if(t<3.4){COPS.forEach((c,i)=>{placeP(c,flank[i][0],flank[i][1],Math.atan2(CHAIR.x-flank[i][0],CHAIR.y-.3-flank[i][1]));pose(c,{ax0:i?-.2:-1.5,ax1:i?-1.5:-.2});setFace(c,{mouth:i?'flat':'talk',brow:-.2,tilt:.4})});
+    placeP(S,CHAIR.x,CHAIR.y+.3,0);S.position.y=0;S.rotation.x=0;pose(S,{ax0:-2.9,ax1:-2.9,az0:-.35,az1:.35});setFace(S,{eyes:'shades',mouth:'o',sweat:1});S.userData.crisps.visible=false;return}
+  const path=[[CHAIR.x,CHAIR.y+.3],[38.3,17.6],[38.3,2.6],[35.5,.4]],L=plen(path),d=Math.min(L,(t-3.4)*2.4),q=along(path,d);
+  placeP(S,q.x,q.y,q.yaw);S.position.y=Math.abs(Math.sin(time*8))*.04;const sw=Math.sin(time*8)*.6;pose(S,{ax0:-2.9,ax1:-2.9,az0:-.35,az1:.35,l0:sw,l1:-sw});
+  const px=-Math.cos(q.yaw),pz=Math.sin(q.yaw);COPS.forEach((c,i)=>{const sd=i?1:-1;const b=along(path,Math.max(0,d-.5));placeP(c,b.x+px*.8*sd*-1,b.y+pz*.8*sd*-1,q.yaw);walkAnim(c,time*8,.6,false);setFace(c,{mouth:'flat',brow:-.1})});
+  goal.x=q.x;goal.z=q.y;goal.h=5}
 
 /* ---------- win effects ---------- */
 var fx=null;
