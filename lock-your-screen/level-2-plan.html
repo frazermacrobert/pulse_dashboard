@@ -93,7 +93,7 @@ td.n{white-space:nowrap;font-variant-numeric:tabular-nums}
   <div class="q"><h2>Still to decide</h2><ol>
     <li>Does the stranger need a look you're happy with? I'd go hoodie, sunglasses indoors and a lanyard that just says "VISITOR?" in handwriting, so it reads as a daft villain and not any real kind of person.</li>
     <li>Should the pigeons in the trench coat come back in level 3 as a running joke, for example sitting at the next café table?</li>
-    <li>The watcher sits in the café window at the start. Happy with that spot?</li>
+    <li>The watcher stands on the far kerb at the crossing, facing you while you wait.</li>
   </ol></div>
 </div></section>
 
@@ -101,11 +101,11 @@ td.n{white-space:nowrap;font-variant-numeric:tabular-nums}
 {
 const SECTIONS=[
   {t0:0,t1:2,name:'Café door',col:'#ffb3c9',ink:'#1d1442',
-   body:'Your phone buzzes mid-bite. You burst out of the café, knocking a tray flying, and the watcher looks up from the window table with her clipboard and holly.'},
+   body:'Your phone buzzes mid-bite. You burst out of the café, knocking a tray flying.'},
   {t0:2,t1:9.4,name:'High street, part one',col:'#ffe08a',ink:'#1d1442',
    body:'A warm-up that builds fast: pigeons, sandwich boards, a bin, then a tour group filling two lanes and a pram coming the other way.'},
   {t0:9.4,t1:11,name:'The crossing',col:'#c7b8ff',ink:'#1d1442',
-   body:'The breather. Wait in the left or middle lane for the green man (up to 2.5 seconds, depending on timing), or take the underpass in the right lane for a fixed 1.2 seconds. No dodging traffic.'},
+   body:'The breather, with the watcher standing on the far kerb with her clipboard and holly. Wait in the left or middle lane for the green man (up to 2.5 seconds, depending on timing), or take the underpass in the right lane for a fixed 1.2 seconds. No dodging traffic.'},
   {t0:11,t1:19,name:'High street, part two',col:'#ffd25a',ink:'#1d1442',
    body:'The longest and hardest stretch: a delivery bike cutting across, the market stalls, a big puddle, another tour group, scaffolding planks to jump and a street sweeper coming down the right lane.'},
   {t0:19,t1:23,name:'Front door',col:'#18c3b0',ink:'#1d1442',
@@ -151,7 +151,7 @@ MEAN.forEach(([p])=>{const x=tx(TOTAL*p/100)+(p===90?36:22);s+=`<rect x="${x-14}
 // clean run and finish
 const cr=tx(26);s+=`<line x1="${cr}" y1="30" x2="${cr}" y2="370" stroke="#1d1442" stroke-width="4" stroke-dasharray="10 6"/><rect x="${cr-70}" y="8" width="140" height="26" rx="13" fill="#1d1442"/><text x="${cr}" y="26" font-size="14" text-anchor="middle" fill="#ffd23f">Clean run 26s</text>`;
 // watcher marker in cafe
-s+=`<circle cx="${tx(1)}" cy="190" r="14" fill="#c8102e" stroke="#1d1442" stroke-width="3"/><circle cx="${tx(1)-5}" cy="177" r="5" fill="#1f9d55"/><circle cx="${tx(1)+1}" cy="176" r="3" fill="#ff2d2d"/>`;
+s+=`<circle cx="${tx(10.2)}" cy="110" r="14" fill="#c8102e" stroke="#1d1442" stroke-width="3"/><circle cx="${tx(10.2)-5}" cy="97" r="5" fill="#1f9d55"/><circle cx="${tx(10.2)+1}" cy="96" r="3" fill="#ff2d2d"/>`;
 document.getElementById('tl').innerHTML=s;
 const kinds=[...new Set(OBS.map(o=>o[2]))];
 document.getElementById('legend').innerHTML=kinds.map(k=>`<span><i style="background:${KIND[k][1]}"></i>${KIND[k][0]}</span>`).join('')+`<span><i style="background:#3b5bff"></i>Client text</span><span><i style="background:#ff3d7f"></i>Meanwhile window</span><span><i style="background:#c8102e"></i>The watcher</span>`;

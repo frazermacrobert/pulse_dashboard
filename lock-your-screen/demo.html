@@ -200,7 +200,7 @@ body.fs .ov,body.fs .layer{font-size:clamp(12px,min(1.5cqw,2.5vh),19px)}
       <div class="logo-wrap"><h1 class="logo">Lock your screen.</h1><div class="lvl">The coffee run and the lunch break</div></div>
       <div class="email"><b>From: IT Team</b>Subject: Friendly reminder to lock your device<span class="stamp">YAWN</span></div>
       <div class="row" style="margin-top:1em"><span>I'm on a</span><span class="seg" role="group" aria-label="Computer type"><button id="os-mac" aria-pressed="true">Mac</button><button id="os-win" aria-pressed="false">Windows PC</button></span></div>
-      <div class="row"><button class="btn" id="b-play">Level 1</button><button class="btn teal" id="b-play2">Level 2</button><button class="btn ghost" id="b-tsettings">Settings</button><button class="btn ghost fsb" id="b-fs">Full screen</button></div>
+      <div class="row"><button class="btn" id="b-play">Level 1</button><button class="btn teal" id="b-play2">Level 2</button><button class="btn ghost" id="b-tsettings">Settings</button><button class="btn ghost fsb" id="b-fs">Full screen</button><button class="btn off" id="b-quit">Quit</button></div>
     </div>
   </div>
   <div class="ov" id="ov-phone" hidden>
@@ -236,7 +236,7 @@ body.fs .ov,body.fs .layer{font-size:clamp(12px,min(1.5cqw,2.5vh),19px)}
       <div class="stat" id="fail-stat"></div>
       <p style="font-size:1.1em" id="fail-msg">Gary read the message.</p>
       <div class="row lockrow"><span>Locking takes one second:</span><span class="keys lockkeys"></span></div>
-      <div class="row"><button class="btn" id="b-retry">Try again</button><button class="btn ghost" id="b-rep-f">See how it should go</button></div>
+      <div class="row"><button class="btn" id="b-retry">Try again</button><button class="btn ghost" id="b-rep-f">See how it should go</button><button class="btn off" id="b-menu-f">Main menu</button></div>
     </div>
   </div>
   <div class="ov" id="ov-win" hidden>
@@ -249,7 +249,7 @@ body.fs .ov,body.fs .layer{font-size:clamp(12px,min(1.5cqw,2.5vh),19px)}
       <p id="tail-note" hidden></p>
       <div class="row lockrow"><span>Every time you get up:</span><span class="keys lockkeys"></span></div>
       <p class="spot">Did you spot anyone watching you?</p>
-      <div class="row"><button class="btn" id="b-again">Play again</button><button class="btn ghost" id="b-rep-w">Watch the replay</button><button class="btn teal" id="b-next">Level 2</button></div>
+      <div class="row"><button class="btn" id="b-again">Play again</button><button class="btn ghost" id="b-rep-w">Watch the replay</button><button class="btn teal" id="b-next">Level 2</button><button class="btn off" id="b-menu-w">Main menu</button></div>
     </div>
   </div>
   <div class="ov" id="ov-phone2" hidden>
@@ -277,6 +277,11 @@ body.fs .ov,body.fs .layer{font-size:clamp(12px,min(1.5cqw,2.5vh),19px)}
   <div class="ov clear prompt" id="ov-door" hidden><div class="card"><h2>Time the door</h2><div class="meter"><div class="zone"></div><div class="mark" id="dmark"></div></div><button class="btn" id="b-door">Go!</button></div></div>
   <div class="ov clear prompt" id="ov-gate" hidden><div class="card"><h2>Tap your pass</h2><button class="btn teal" id="b-gate">Beep</button></div></div>
   <div class="ov clear prompt" id="ov-tail" hidden><div class="card"><h2>Someone's right behind you…</h2><div class="two"><button class="btn" id="b-badge">Badge, please!</button><button class="btn ghost" id="b-hold">Hold the gate</button></div></div></div>
+  <div class="ov" id="ov-quit" hidden><div class="card center" style="max-width:24em"><h2>Thanks for playing<span style="color:var(--pink)">.</span></h2>
+    <p style="font-size:1.1em">One last thing. Every time you get up from your desk:</p>
+    <div class="row lockrow"><span class="keys lockkeys"></span></div>
+    <p>You can close this tab now.</p>
+    <button class="btn" id="b-unquit">Back to the menu</button></div></div>
   <div class="ov" id="ov-pause" hidden><div class="card center" style="max-width:18em"><h2>Paused</h2>
     <div class="stack"><button class="btn" id="b-resume">Resume</button><button class="btn teal" id="b-settings">Settings</button><button class="btn ghost fsb" id="b-fs2">Full screen</button><button class="btn ghost" id="b-menu">Main menu</button></div></div></div>
   <div class="ov" id="ov-settings" hidden><div class="card" style="max-width:24em"><h2>Settings</h2>
@@ -391,8 +396,8 @@ function person(o){
   else if(st==='cap'){const cm=M(o.hair);const c=add(new T.SphereGeometry(R*1.06,28,12,0,Math.PI*2,0,Math.PI*.4),cm,0,.04,0,head,true);c.scale.set(SX,SY,1);const br=add(new T.CylinderGeometry(.32,.32,.05,20,1,false,0,Math.PI),cm,0,R*.5,R*.6,head);br.rotation.y=Math.PI/2;br.rotation.x=.12}
   else if(st==='bald'){[-1,1].forEach(s=>{for(let i=0;i<9;i++){const sd=add(new T.CylinderGeometry(.024,.024,.24,5),yarn,s*(R*SX*.98),-.02+(i%3)*.06,-.1+Math.floor(i/3)*.08,head);sd.rotation.z=s*.15}});for(let i=0;i<4;i++){const t=add(new T.TorusGeometry(.04,.015,5,10),yarn,-.04+i*.03,R*SY*.97,.02,head);t.rotation.y=i}}
   else if(st==='curly'){capY(1.05,.36,-.25);for(let i=0;i<8;i++){const a=i/8*Math.PI*2;add(sph(.14,10,8),yarn,Math.cos(a)*R*.85,.3+Math.sin(i*1.7)*.04,Math.sin(a)*R*.8-.08,head,true)}}
-  else if(st==='hood'){const hm=fabricMat(o.hair);const hd=add(new T.SphereGeometry(R*1.16,28,14,Math.PI*.15,Math.PI*1.7,0,Math.PI*.78),hm,0,.02,-.06,head,true);hd.scale.set(SX,SY,1.05);hd.rotation.y=Math.PI*.5+Math.PI;hd.material.side=T.DoubleSide}
-  else if(st==='long'){capY(1.06,.4,-.25);const b=add(new T.CylinderGeometry(R*1.02,R*1.12,.7,20,1,true,Math.PI*.15,Math.PI*1.7),yarn,0,-.18,-.04,head,true);b.rotation.y=Math.PI*.5+Math.PI}
+  else if(st==='hood'){const hm=fabricMat(o.hair);const hd=add(new T.SphereGeometry(R*1.16,28,14,Math.PI*.5+Math.PI*.36,Math.PI*1.28,0,Math.PI*.78),hm,0,.02,-.06,head,true);hd.scale.set(SX,SY,1.05);hd.material.side=T.DoubleSide}
+  else if(st==='long'){capY(1.06,.4,-.25);const b=add(new T.CylinderGeometry(R*1.03,R*1.13,.7,20,1,true,Math.PI*.3,Math.PI*1.4),yarn,0,-.18,-.04,head,true)}
   else capY(1.05,.38,-.28);
   if(o.hat){const h=add(new T.ConeGeometry(.16,.45,12),M(o.hat),0,R*SY+.16,0,head,true);h.rotation.z=.18;add(sph(.07,8,6),M('#fff'),0,.24,0,h)}
   if(o.holly){const sp=new T.Group();sp.position.set(-.32,.4,.08);sp.rotation.z=.5;head.add(sp);
@@ -752,7 +757,7 @@ function frame(now){let dt=Math.min(.05,(now-last)/1000);last=now;if(slowmo)dt*=
   renderer.render(scene,usePersp?pcam:cam);if(LEVEL===2)renderPip();overlays();requestAnimationFrame(frame)}
 
 /* ---------- UI flow ---------- */
-const OVS=['ov-title','ov-phone','ov-brief','ov-lock','ov-fail','ov-win','ov-pause','ov-settings','ov-phone2','ov-brief2','ov-door','ov-gate','ov-tail'];
+const OVS=['ov-quit','ov-title','ov-phone','ov-brief','ov-lock','ov-fail','ov-win','ov-pause','ov-settings','ov-phone2','ov-brief2','ov-door','ov-gate','ov-tail'];
 function show(id){$(id).hidden=false;const b=$(id).querySelector('.btn:not([disabled])');if(b&&id!=='ov-lock')setTimeout(()=>b.focus({preventScroll:true}),50)}
 function hide(id){$(id).hidden=true}
 function only(id){OVS.forEach(hide);if(id)show(id)}
@@ -781,7 +786,10 @@ function openSettings(from){settingsFrom=from;levels('lv-sfx','sfx');levels('lv-
 $('b-settings').onclick=()=>openSettings('ov-pause');
 $('b-tsettings').onclick=()=>{audio();if(!wantTrack)music('menu');openSettings('ov-title')};
 $('b-back').onclick=()=>only(settingsFrom);
-$('b-menu').onclick=()=>{LEVEL=1;reset();state='title';Object.assign(goal,{x:20,z:13,h:15.2});only('ov-title');music('menu')};
+function toMenu(){LEVEL=1;reset();state='title';Object.assign(goal,{x:20,z:13,h:15.2});only('ov-title');music('menu')}
+$('b-menu').onclick=toMenu;$('b-menu-f').onclick=toMenu;$('b-menu-w').onclick=toMenu;
+$('b-quit').onclick=()=>{try{if(document.fullscreenElement||document.webkitFullscreenElement)(document.exitFullscreen||document.webkitExitFullscreen).call(document)}catch(e){}music(null);state='quit';only('ov-quit')};
+$('b-unquit').onclick=()=>{audio();toMenu()};
 $('b-mute').onclick=()=>{muted=!muted;$('b-mute').textContent=muted?'Sound off':'Sound on';audio();music(wantTrack)};
 
 /* ---------- input ---------- */
@@ -816,7 +824,7 @@ Object.assign(sfx,{coo(){tone(900,.08,'sine',0,.06,700);tone(1000,.1,'sine',.1,.
 const paveTex=canvasTex(128,128,(g)=>{g.fillStyle='#e6dccb';g.fillRect(0,0,128,128);for(let k=0;k<500;k++){const x=rnd()*128,y=rnd()*128,a=rnd()*Math.PI;g.strokeStyle=shade('#e6dccb',rnd()<.5?.2:-.15);g.globalAlpha=.3;g.beginPath();g.moveTo(x,y);g.lineTo(x+Math.cos(a)*4,y+Math.sin(a)*4);g.stroke()}g.globalAlpha=.6;g.strokeStyle='#a8957a';g.lineWidth=2.4;g.setLineDash([8,6]);g.strokeRect(7,7,114,114);g.setLineDash([]);g.globalAlpha=1});paveTex.wrapS=paveTex.wrapT=T.RepeatWrapping;
 function pave(x0,x1){const w=x1-x0;const t=paveTex.clone();t.needsUpdate=true;t.repeat.set(w/2,3);add(new T.BoxGeometry(w,.3,6),[M('#bfaef5'),M('#bfaef5'),new T.MeshStandardMaterial({map:t,roughness:.9}),M('#bfaef5'),M('#bfaef5'),M('#bfaef5')],(x0+x1)/2,-.15,ZC)}
 pave(-20,CROSS.x0);pave(CROSS.x1,128);
-box(170,.12,6.8,'#4a3f7a',55,-.1,ZC+6.5);box(170,.2,.25,'#f3efff',55,-.02,ZC+3.15);
+box(170,.12,6.8,'#4a3f7a',55,-.1,ZC+6.5);box(170,.2,9,'#8fbf7a',55,-.14,ZC+14.4);for(let x=-24;x<136;x+=7.5){add(new T.IcosahedronGeometry(.9+((x*7)%3)*.2,0),M('#6fa65e'),x,1.1,ZC+12.5+((x*13)%4),null,true);add(new T.CylinderGeometry(.12,.15,1,6),M('#8a5a3b'),x,.4,ZC+12.5+((x*13)%4),null,true)}box(170,.2,.25,'#f3efff',55,-.02,ZC+3.15);
 for(let x=-18;x<150;x+=4)box(2,.02,.15,'#ffffff',x,-.03,ZC+6.5);
 box(6,.12,20,'#4a3f7a',(CROSS.x0+CROSS.x1)/2,-.05,ZC-1);
 for(let i=0;i<2;i++)for(let z=ZC-3;z<ZC+3;z+=.6)box(.25,.02,.3,'#ffffff',CROSS.x0+.4+i*5.2,.02,z);
@@ -903,7 +911,7 @@ const FLOOD=['??','Unsubscribe me','WHO IS THIS','Is this a phishing test?','My 
 
 function levelSetup(){
   const two=LEVEL===2;STREET_OBJS.forEach(o=>o.visible=two);if(typeof COPS!=='undefined')COPS.forEach(c=>c.visible=false);G.visible=!two;S.visible=two;coat.visible=false;stackBirds.forEach(b=>b.visible=false);
-  WATCH.userData.home=two?[-7.6,ZC-2.4]:[1.1,1.1];placeP(WATCH,WATCH.userData.home[0],WATCH.userData.home[1],0);
+  WATCH.userData.home=two?[64.2,ZC-2.75]:[1.1,1.1];placeP(WATCH,WATCH.userData.home[0],WATCH.userData.home[1],0);
   const i=CIRCLES.findIndex(c=>c[3]==='s');if(i>=0)CIRCLES.splice(i,1);if(two)CIRCLES.push([CHAIR.x,CHAIR.y,.55,'s']);
   if(P.userData.cup)P.userData.cup.visible=!two;if(P.userData.sand)P.userData.sand.visible=two;
   $('pip').hidden=true;$('sms').hidden=true;$('flood').innerHTML='';$('rbanner').hidden=true;$('cdown').hidden=true;costT=0;P.visible=true;if(fx){fx.lock.visible=false;fx.conf.forEach(c=>c.m.visible=false);fxT=-1}$('flash').style.opacity=0;$('tail-note').hidden=true;
@@ -936,8 +944,8 @@ function wipe(mid){const f=$('flash');if(RM){mid();return}f.style.transition='tr
 function toOffice(){l2.sub='fade';l2.anim=0;wipe(()=>{if(LEVEL!==2)return;l2.sub='office';usePersp=false;pl.x=35.5;pl.y=1.5;pl.yaw=0;camSwoop=1;Object.assign(view,{x:pl.x,z:pl.y,h:5.4});Object.assign(goal,view);coat.visible=false;stackBirds.forEach(b=>b.visible=false)})}
 function l2Ambient(dt){
   l2.green=((time%4.6)<2.1);lightHeads.forEach(h=>{h.r.material.color.set(l2.green?'#552222':'#ff3b3b');h.gn.material.color.set(l2.green?'#3ddc84':'#1f4a32')});
-  XCARS.forEach(c=>{const nz=c.z+c.v*dt;const blocked=l2.green&&((c.v>0&&c.z<ZC-4.2&&nz>=ZC-4.2)||(c.v<0&&c.z>ZC+3.2&&nz<=ZC+3.2));if(!blocked)c.z=nz;if(c.z>ZC+16)c.z=ZC-16;if(c.z<ZC-16)c.z=ZC+16;c.g.position.set(c.x,0,c.z);c.g.rotation.y=c.v>0?0:Math.PI});
-  RCARS.forEach(c=>{c.x+=c.v*dt;if(c.x>150)c.x=-20;if(c.x<-20)c.x=150;c.g.position.set(c.x,0,c.z);c.g.rotation.y=c.v>0?Math.PI/2:-Math.PI/2});
+  XCARS.forEach(c=>{const nz=c.z+c.v*dt;const blocked=l2.green&&((c.v>0&&c.z<ZC-4.2&&nz>=ZC-4.2)||(c.v<0&&c.z>ZC+3.2&&nz<=ZC+3.2));if(!blocked)c.z=nz;if(c.z>ZC+9.4)c.z=ZC-10.6;if(c.z<ZC-10.6)c.z=ZC+9.4;c.g.visible=c.z<ZC+9.2&&c.z>ZC-10.4;c.g.position.set(c.x,0,c.z);c.g.rotation.y=c.v>0?0:Math.PI});
+  RCARS.forEach(c=>{c.x+=c.v*dt;if(c.x>138)c.x=-26;if(c.x<-26)c.x=138;c.g.position.set(c.x,0,c.z);c.g.rotation.y=c.v>0?Math.PI/2:-Math.PI/2});
   revolve.rotation.y=time*1.9;l2.phase=((time*1.9)/(Math.PI/2))%1;
   OBS2.forEach(o=>{if(o.birds&&!o.fly)o.birds.forEach((b,i)=>{b.userData.head.position.y=.36-Math.max(0,Math.sin(time*6+i*1.7))*.12});
     if(o.brush)o.brush.rotation.y=time*8;if(o.mark){o.mark.position.y=1.85+Math.sin(time*6+o.x0)*.14;o.mark.rotation.y=time*2;o.mark.visible=!o.hit&&pl.x<o.x+.4}});
