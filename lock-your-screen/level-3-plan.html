@@ -105,7 +105,7 @@ const DECK=[
   {k:'chat',n:'Old friend',d:'The client spots a regular and stops mid-room for a chat.',c:'#2f7a4f'},
   {k:'pram',n:'Pram parade',d:'A parent wheels a pram slowly along an aisle.',c:'#8e6bb5'},
   {k:'loo',n:'Friend nips to the loo',d:'Nobody is guarding your laptop, so the client can see it from further away.',c:'#e2335c'},
-  {k:'queue',n:'Rush-hour queue',d:'Extra customers crowd the counter, so your way out is blocked.',c:'#4f86c6'},
+  {k:'queue',n:'Queue at the counter',d:'Extra customers crowd the counter, so you have to squeeze through to get out.',c:'#4f86c6'},
   {k:'phone',n:'Client takes a call',d:'They stop mid-room and turn on the spot while they talk, looking all around.',c:'#34405e'}];
 let seed=Date.now()%2147483647||7;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
 const CPIECES={
@@ -126,7 +126,7 @@ const CDECK=[
   {k:'chat',n:'Old friend',d:'The client stops mid-room for a chat with a regular.'},
   {k:'pram',n:'Pram parade',d:'A pram trundles slowly along an aisle.'},
   {k:'loo',n:'Friend nips to the loo',d:'Nobody minding your laptop, so the client sees it from further away.'},
-  {k:'queue',n:'Rush-hour queue',d:'A crowd at the counter blocks your way out.'},
+  {k:'queue',n:'Queue at the counter',d:'Squeeze through the crowd to get out.'},
   {k:'phone',n:'Client takes a call',d:'They stop mid-room and look all around.'}];
 let crnd=rnd;const cpick=a=>a[Math.floor(crnd()*a.length)];const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(crnd()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 function cbuild(){
@@ -152,9 +152,9 @@ function cgenerate(o){const ncards=o.ncards||2,speed=2.3*(o.speedMul||1),lo=o.lo
     const {g,kind,pz,zones}=cbuild();const ss=cseats(g,kind);
     const corner=ss.filter(s=>s.c[0]>=19&&s.c[1]>=15);if(!corner.length)continue;
     const mine=cpick(corner),lap=[mine.t[0]+.5,mine.t[1]+.5],pickup=[5,3],block=new Set();
-    if(has('queue'))[[3,4],[4,4],[6,4],[7,4],[7,3]].forEach(([x,y])=>block.add(y*CW+x));
+    if(has('queue'))[[2,4],[3,4],[7,4],[8,4],[8,3]].forEach(([x,y])=>block.add(y*CW+x));
     const you=cpath(g,pickup,mine.c,block);if(!you||you.len<24)continue;
-    const door=crnd()<.5?{at:[0,12],name:'side door'}:{at:[3,CH-1],name:'back door'};const qspot=has('queue')?[8,3]:[2+Math.floor(crnd()*7),3];
+    const door=crnd()<.5?{at:[0,12],name:'side door'}:{at:[3,CH-1],name:'back door'};const qspot=has('queue')?[9,3]:[2+Math.floor(crnd()*7),3];
     const others=ss.filter(s=>{const d=Math.hypot(s.c[0]+.5-lap[0],s.c[1]+.5-lap[1]);return d>=2.5&&d<=7&&s.t+''!==mine.t+''});if(!others.length)continue;const theirs=cpick(others);
     const p1=cpath(g,door.at,qspot),p2=cpath(g,qspot,theirs.c);if(!p1||!p2)continue;
     const range=has('loo')?6.5:5,half=(has('loo')?60:40)*Math.PI/180,Qmin=.6;
