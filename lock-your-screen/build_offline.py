@@ -22,7 +22,8 @@ fonts = "\n".join([
     font("nunito-latin-900-normal.woff2", "Nunito", 900),
 ])
 
-out = re.sub(r'<link rel="preconnect"[^>]*>\n?', "", src)
+out = src.replace('<meta charset="utf-8">\n', "", 1)
+out = re.sub(r'<link rel="preconnect"[^>]*>\n?', "", out)
 out = re.sub(r'<link href="https://fonts.googleapis.com[^>]*>', "<style>\n" + fonts + "\n</style>", out)
 cdn = '<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>'
 assert cdn in out, "three.js script tag not found"
