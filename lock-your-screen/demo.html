@@ -39,13 +39,21 @@ h2{font-size:2.5em}
 .lvpick .btn.mini{align-self:center;margin-left:.2em}
 .ibtn{width:2.6em;height:2.6em;display:inline-flex;align-items:center;justify-content:center;border:0;border-radius:.7em;background-color:var(--blue);background-image:var(--grain);color:#fff;cursor:pointer;outline:.1em dashed rgba(255,255,255,.75);outline-offset:-.3em;box-shadow:0 .14em 0 rgba(60,30,10,.3)}
 .link{background:none;border:0;padding:.2em .1em;color:var(--blue);font:800 1em Verdana,Tahoma,sans-serif;text-decoration:underline;text-underline-offset:.2em;cursor:pointer}
-.row.sc{margin-top:.9em}.row.util{margin-top:.9em}
+.row.sc{margin-top:.9em}.row.bonusrow{margin-top:.5em}.row.util{margin-top:.9em}
 #cbanner{position:absolute;left:50%;bottom:7%;transform:translateX(-50%);background:var(--paper);color:var(--ink);border-radius:.9em;padding:.55em 1.1em;font:700 1.25em Verdana,Tahoma,sans-serif;text-align:center;box-shadow:0 .4em 1em -.5em rgba(60,30,10,.5);max-width:88%;outline:.1em dashed rgba(20,20,20,.25);outline-offset:-.35em}
 #cbanner .evs{display:inline-block;margin:.35em .2em 0;padding:.15em .7em;border-radius:2em;background:#fff;border:.1em solid var(--ink);font-size:.8em}
 .evlist{display:flex;flex-wrap:wrap;gap:.5em;margin:.3em 0 .7em;padding:0}.evc summary{display:inline-block;list-style:none;cursor:pointer;background:#fff;border:.12em solid var(--ink);border-radius:2em;padding:.25em .85em;font-weight:800}
 .evc summary::-webkit-details-marker{display:none}.evc[open]{flex-basis:100%}.evc p{margin:.35em .5em 0}
 .row.sec{margin-top:.2em}.result .btn.mini{font-size:.95em}
 .pip span:empty{display:none}
+#deskpill{justify-content:space-between}#d-round{font-weight:900}.lives{display:flex;gap:.45em}.lives i{width:1.05em;height:.85em;border-radius:.2em;background:#efe3d3;border:.12em solid var(--ink);position:relative;margin-top:.35em}
+.lives i::before{content:"";position:absolute;left:18%;right:18%;bottom:100%;height:.45em;border:.12em solid var(--ink);border-bottom:0;border-radius:.5em .5em 0 0}.lives i.on{background:var(--pink)}
+#b-lock4{position:absolute;right:4%;bottom:6%;width:7.4em;height:7.4em;border-radius:50%;border:0;cursor:pointer;font:900 1.25em Verdana,Tahoma,sans-serif;color:#fff;z-index:3;
+  background:radial-gradient(circle,var(--pink) 0 60%,transparent 61%),conic-gradient(var(--ink) calc(var(--k,0)*360deg),rgba(255,250,243,.9) 0);box-shadow:0 .3em 0 rgba(60,30,10,.35);display:flex;flex-direction:column;align-items:center;justify-content:center;touch-action:manipulation}
+#b-lock4 b{font-size:1.25em;letter-spacing:.04em}#b-lock4 small{font-size:.62em;font-weight:800;margin-top:.15em}#b-lock4.hot{animation:lockpulse .35s ease-in-out infinite alternate}
+@keyframes lockpulse{to{transform:scale(1.06)}}
+.bub.cue{font-size:1.15em;background:#fff;border-color:var(--pink)}
+@media (prefers-reduced-motion: reduce){#b-lock4.hot{animation:none}}
 .lvrow .btn{font-size:1.2em;padding:.6em .85em .62em}.btn.mini{font-size:.95em;padding:.6em .9em .62em}
 .btn.off{background-color:#efe3d3;color:var(--ink);outline-color:rgba(20,20,20,.3);cursor:default;transform:none;filter:none}
 .small{font:800 1em Verdana,Tahoma,sans-serif;background:#fff;color:var(--ink);border:.15em solid var(--ink);border-radius:.6em;padding:.35em .8em;cursor:pointer;margin-top:.7em}
@@ -194,7 +202,7 @@ body.fs .ov,body.fs .layer{font-size:clamp(12px,min(1.5cqw,2.5vh),19px)}
   <canvas id="cv" aria-label="3D office level"></canvas>
   <div class="layer" id="world">
     <div id="dark"></div><div id="vig"></div>
-    <div class="hud" id="hud" hidden><button class="pbtn" id="b-pause" aria-label="Pause"><i></i><i></i></button><div class="pill dl" id="dlpill" style="flex:1" hidden><span>Download</span><span class="dlbar"><i id="dlfill"></i></span><b id="dlpct">0%</b></div><div class="pill" id="gpill" style="flex:1"><div class="track" id="track"><span class="gary" id="gicon"></span></div><span class="lap" id="hlap"></span></div><div class="pill" id="spill"><span>Slosh</span><span class="slosh"><i id="slosh"></i></span></div></div>
+    <div class="hud" id="hud" hidden><button class="pbtn" id="b-pause" aria-label="Pause"><i></i><i></i></button><div class="pill dl" id="dlpill" style="flex:1" hidden><span>Download</span><span class="dlbar"><i id="dlfill"></i></span><b id="dlpct">0%</b></div><div class="pill" id="gpill" style="flex:1"><div class="track" id="track"><span class="gary" id="gicon"></span></div><span class="lap" id="hlap"></span></div><div class="pill" id="deskpill" style="flex:1" hidden><span id="d-round">Round 1 of 8</span><span class="lives" id="d-lives"></span></div><div class="pill" id="spill"><span>Slosh</span><span class="slosh"><i id="slosh"></i></span></div></div>
     <div class="w bub" id="b-kev" hidden></div>
     <div class="w bub" id="b-gary" hidden></div>
     <div class="w bub y" id="b-cop" hidden></div>
@@ -205,6 +213,7 @@ body.fs .ov,body.fs .layer{font-size:clamp(12px,min(1.5cqw,2.5vh),19px)}
     <div class="w lab" id="l-gary" hidden><b>Gary</b><small>Your boss. Strong views on slide transitions.</small></div>
     <div class="w lab" id="l-kev" hidden><b>Kev</b><small>Has a caravan. Will tell you about it.</small></div>
     <div class="w lab" id="l-lap" hidden>Your laptop</div>
+    <div class="w bub cue" id="b-cue" hidden></div>
     <div class="w lab" id="l-client" hidden><b>The client</b><small>Hard hat. Hi-vis. Eagle eyes.</small></div>
     <div class="edge" id="edge" hidden><i id="edge-i"></i><span id="edge-t">Gary</span></div>
     <div class="cut" id="cut" hidden>Slow-mo…</div>
@@ -213,6 +222,7 @@ body.fs .ov,body.fs .layer{font-size:clamp(12px,min(1.5cqw,2.5vh),19px)}
     <div id="flood"></div>
     <div class="w cost" id="b-cost" hidden></div>
     <div id="cdown" hidden></div>
+    <button id="b-lock4" hidden><b>LOCK</b><small class="k-only">or press L</small></button>
     <div id="cbanner" hidden><div id="cb-t"></div><div id="cb-c"></div></div>
     <div id="rbanner" hidden><span class="rw"><i></i><i></i></span>Replay: if you'd locked it first</div>
     <div id="flash"></div>
@@ -224,7 +234,8 @@ body.fs .ov,body.fs .layer{font-size:clamp(12px,min(1.5cqw,2.5vh),19px)}
       <div class="logo-wrap"><h1 class="logo">Lock your screen.</h1></div>
       <div class="email"><b>From: IT Team</b>Subject: Friendly reminder to lock your device<span class="stamp">YAWN</span></div>
       <div class="row sc"><span>Your shortcut:</span><span class="keys lockkeys"></span><button class="link" id="os-swap">I'm on Windows</button></div>
-      <div class="lvpick"><span class="lvlab">Level</span><button class="lvb l1" id="b-play"><b>1</b><small>Coffee run</small></button><button class="lvb l2" id="b-play2"><b>2</b><small>Lunch break</small></button><button class="lvb l3" id="b-play3"><b>3</b><small>The café</small></button></div>
+      <div class="lvpick"><span class="lvlab">Level</span><button class="lvb l1" id="b-play"><b>1</b><small>Coffee run</small></button><button class="lvb l2" id="b-play4"><b>2</b><small>Desk duty</small></button><button class="lvb l3" id="b-play3"><b>3</b><small>The café</small></button></div>
+      <div class="row bonusrow"><button class="link" id="b-play2">Bonus level: the lunch break</button></div>
       <div class="row util"><button class="btn teal mini" id="b-rush">Rush hour</button><button class="ibtn" id="b-tsettings" aria-label="Settings" title="Settings"><svg viewBox="0 0 24 24" width="1.3em" height="1.3em" aria-hidden="true"><path fill="currentColor" d="M19.4 13a7.5 7.5 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7 7 0 0 0-1.7-1L15 3h-4l-.4 2.6a7 7 0 0 0-1.7 1l-2.5-1-2 3.5L6.6 11a7.5 7.5 0 0 0 0 2l-2.1 1.6 2 3.5 2.5-1a7 7 0 0 0 1.7 1L11 21h4l.4-2.6a7 7 0 0 0 1.7-1l2.5 1 2-3.5zM13 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z" transform="translate(-1 0)"/></svg></button><button class="ibtn fsb" id="b-fs" data-icon="1" aria-label="Full screen" title="Full screen"><svg viewBox="0 0 24 24" width="1.3em" height="1.3em" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button><button class="link" id="b-quit">Quit</button></div>
     </div>
   </div>
@@ -248,6 +259,19 @@ body.fs .ov,body.fs .layer{font-size:clamp(12px,min(1.5cqw,2.5vh),19px)}
         <span class="keys t-only"><span class="kc">Side button</span></span><span class="t-only">Lock your phone at your desk</span>
       </div>
       <button class="btn" id="b-go">Go!</button>
+    </div>
+  </div>
+  <div class="ov" id="ov-brief4" hidden>
+    <div class="card">
+      <h2>Lock it as you leave<span style="color:var(--pink)">.</span></h2>
+      <p style="font-size:1.1em">Something keeps calling you away from your desk. The moment you stand up, hit <b>LOCK</b> before you step out of the pink circle.</p>
+      <p>Wait for it. Lock while you're still working and it counts against you. Miss it and the bandit gets in. Three strikes and you're out.</p>
+      <div class="ctl">
+        <span class="keys k-only"><span class="kc">L</span></span><span class="k-only">Lock as you get up</span>
+        <span class="keys t-only"><span class="kc">LOCK</span></span><span class="t-only">Tap the big button as you get up</span>
+        <span class="keys lockkeys k-only"></span><span class="k-only">Last round: the real shortcut</span>
+      </div>
+      <button class="btn" id="b-go4">Go!</button>
     </div>
   </div>
   <div class="ov" id="ov-brief3" hidden>
@@ -713,7 +737,7 @@ function updateKev(dt){
   if(state==='play'&&!chat&&kevCool<=0&&!pl.slip&&d<.95){vib(80);chat={n:0,t:0,next:0,h:0};keys.clear();setFace(K,{mouth:'talk',brow:.7,blush:1});$('b-mash').hidden=false}
 }
 function enterLock(){state='lock';if(LEVEL===1){pl.x=CHAIR.x;pl.y=CHAIR.y;pl.yaw=Math.PI}else{pl.yaw=Math.atan2(CHAIR.x-pl.x,CHAIR.y-pl.y)}pl.moving=false;lockT=0;keys.clear();show('ov-lock');$('b-fallback').hidden=true;goal.x=34.2;goal.z=16;goal.h=3.6;setFace(P,{eyes:'wide',mouth:'o',brow:.6,sweat:1,look:[0,-1]})}
-function doWin(fb){if(state==='lockaway')state='lock';if(state!=='lock')return;if(LEVEL===2){l2Win(fb);return}if(LEVEL===3){l3Win(fb);return}usedFallback=!!fb;locked=true;state='won';wonT=0;const spare=Math.max(0,(GARY_LEN-gDist)/GARY_SPEED);hide('ov-lock');sfx.win();music('menu',true);
+function doWin(fb){if(state==='lockaway')state='lock';if(state!=='lock')return;if(LEVEL===2){l2Win(fb);return}if(LEVEL===3){l3Win(fb);return}if(LEVEL===4){l4Win(fb);return}usedFallback=!!fb;locked=true;state='won';wonT=0;const spare=Math.max(0,(GARY_LEN-gDist)/GARY_SPEED);hide('ov-lock');sfx.win();music('menu',true);
   screenMat.map=lockTex;screenMat.needsUpdate=true;setFace(P,{mouth:'grin',eyes:'shut',blush:1,brow:.5});
   $('win-lv').textContent='Level 1: The coffee run';$('win-stat').textContent='with '+spare.toFixed(1)+'s to spare';$('win-msg').textContent='Gary saw nothing.';$('win-note').hidden=!usedFallback;$('tail-note').hidden=true;
   goal.x=34.3;goal.z=15.6;goal.h=2.7;startFx()}
@@ -729,7 +753,7 @@ function camStep(dt){
 let boilK=-1;
 function update(dt){
   time+=dt;{const bk=Math.floor(time*12);if(bk!==boilK){boilK=bk;Object.values(texCache).forEach(t=>t.offset.set((rnd()-.5)*.012,(rnd()-.5)*.012));PUPPETS.forEach(p=>{const u=p.userData;if(u.talk&&p.visible)u.jaw.rotation.x=(Math.floor(time*6+u.ph0)%2)?u.open+.18:.04})}}camStep(dt);if(costT>0)costT-=dt;if(fxT>=0)stepFx(dt);
-  if(state==='count'){updateKev(dt);if(LEVEL===2)l2Ambient(dt);const prev=Math.ceil(cdT);cdT-=dt;const n=Math.ceil(cdT);if(n!==prev&&n>0)sfx.count();$('cdown').textContent=n>0?n:'Go!';if(cdT<=0){$('cdown').hidden=true;$('cbanner').hidden=true;if(LEVEL===1)startPlay();else if(LEVEL===2)startPlay2();else startPlay3()}return}
+  if(state==='count'){updateKev(dt);if(LEVEL===2)l2Ambient(dt);const prev=Math.ceil(cdT);cdT-=dt;const n=Math.ceil(cdT);if(n!==prev&&n>0)sfx.count();$('cdown').textContent=n>0?n:'Go!';if(cdT<=0){$('cdown').hidden=true;$('cbanner').hidden=true;if(LEVEL===1)startPlay();else if(LEVEL===2)startPlay2();else if(LEVEL===4)startPlay4();else startPlay3()}return}
   if(state==='replay'){replayStep(dt);return}arrow.visible=LEVEL===1&&(state==='brief'||(state==='play'&&elapsed<5));if(shake>0)shake-=dt;if(popT>0)popT-=dt;if(meT>0)meT-=dt;
   // ambient animation
   doors.forEach(d=>{const c=((time+d.ph)%4.2)/4.2;const target=c>.55&&c<.9?1:0;d.open+=(target-d.open)*Math.min(1,dt*7);d.g.rotation.y=-d.open*Math.PI/2});
@@ -742,6 +766,7 @@ function update(dt){
   const wh=WATCH.userData.home||[1.1,1.1];const wy=Math.atan2(pl.x-wh[0],pl.y-wh[1]);let dy=wy-WATCH.rotation.y;dy=Math.atan2(Math.sin(dy),Math.cos(dy));WATCH.rotation.y+=dy*Math.min(1,dt*6);
   if(LEVEL===2)l2Ambient(dt);
   if(LEVEL===3){l3Update(dt);return}
+  if(LEVEL===4){l4Update(dt);return}
   if(state==='title'||state==='phone'||state==='brief'){updateKev(dt);gDist=state==='title'?(time*2.4)%37:0;return}
   if(LEVEL===2){l2Update(dt);return}
   if(state==='play'||state==='lock'){elapsed+=dt;gDist+=GARY_SPEED*dt;if(state==='lock'){lockT+=dt;if(lockT>(isTouch?2:3))$('b-fallback').hidden=false}
@@ -757,6 +782,7 @@ function update(dt){
 
 /* ---------- drawing the cast ---------- */
 function syncCast(){
+  if(LEVEL===4){l4Sync();return}
   if(LEVEL===2&&l2.sub!=='office'&&state!=='title'){l2Sync();return}
   placeP(P,pl.x,pl.y,pl.yaw);
   if(pl.slip>0){const t=1.25-pl.slip;P.rotation.z=Math.min(1.3,t*6);P.position.y=Math.max(0,Math.sin(Math.min(1,t*2)*Math.PI)*.7)+.2;pose(P,{ax0:-2.2,ax1:2.4,az0:-1,az1:1,l0:-1,l1:.8});setFace(P,{eyes:'wide',mouth:'o',brow:1,sweat:1,look:[0,-1]});if(P.userData.cup)P.userData.cup.visible=false}
@@ -776,8 +802,8 @@ function put(id,x,y,z,show,txt){const el=$(id);if(!show){el.hidden=true;return}c
 function overlays(){
   const live=state==='play'||state==='lock'||state==='won';
   $('hud').hidden=!live;
-  if(isTouch){$('touch').hidden=state!=='play';const st=LEVEL===2&&l2.sub!=='office';swipeEl.hidden=!(LEVEL===2&&l2.sub==='street');jz.hidden=st;tr.hidden=LEVEL===2;const lbl=chat?'Mash!':'Run';if(tr.textContent!==lbl)tr.textContent=lbl}
-  $('dlpill').hidden=LEVEL!==2;$('gpill').hidden=LEVEL===2;$('spill').hidden=LEVEL===2;if(LEVEL===2&&live){const pc=Math.floor(l2.dl*100);$('dlfill').style.width=(l2.dl*100)+'%';if($('dlpct').textContent!==pc+'%')$('dlpct').textContent=pc+'%'}
+  if(isTouch){$('touch').hidden=state!=='play';const st=LEVEL===2&&l2.sub!=='office';swipeEl.hidden=!(LEVEL===2&&l2.sub==='street');jz.hidden=st||LEVEL===4;tr.hidden=LEVEL===2||LEVEL===4;const lbl=chat?'Mash!':'Run';if(tr.textContent!==lbl)tr.textContent=lbl}
+  $('dlpill').hidden=LEVEL!==2;$('gpill').hidden=LEVEL===2||LEVEL===4;$('spill').hidden=LEVEL===2||LEVEL===4;if(LEVEL===2&&live){const pc=Math.floor(l2.dl*100);$('dlfill').style.width=(l2.dl*100)+'%';if($('dlpct').textContent!==pc+'%')$('dlpct').textContent=pc+'%'}
   if(live){const pr=clamp(gDist/GARY_LEN,0,1);$('gicon').style.left=(pr*100)+'%';$('track').className='track'+(pr>.7?' hot':'');$('slosh').style.width=(pl.spill*100)+'%';$('slosh').className=pl.spill>.7?'hot':'';$('hlap').className='lap'+(locked?' lk':'')}
   const intro=(state==='brief'||state==='count')&&LEVEL===1;
   put('l-you',pl.x,2.4,pl.y,intro);const g=along(GARY_PATH,gDist);put('l-gary',g.x,2.9,g.y,intro);put('l-lap',34.4,2.2,15.2,intro);
@@ -787,10 +813,11 @@ function overlays(){
   put('b-cost',pl.x,(LEVEL===2&&l2.sub!=='office')?1.8:2.0,pl.y,costT>0&&state==='play',costTxt);
   put('l-kev',kev.x,2.4,kev.y,intro);if(LEVEL===3){const i3=state==='brief'||state==='count';put('l-you',pl.x,2.3,pl.y,i3);put('l-lap',lap3.position.x,1.9,lap3.position.z,i3);put('l-client',CLIENT.position.x,2.6,CLIENT.position.z,i3)}else $('l-client').hidden=true;if(LEVEL===2)put('l-you',pl.x,2.3,pl.y,state==='brief'||state==='count');
   if(chat){put('b-mash',pl.x,-.1,pl.y,true);const el=$('b-mash');const h=(isTouch?'Mash or hold Run ':'Mash or hold Space ')+[0,1,2,3,4,5].map(i=>`<span class="${i<chat.n?'on':''}"></span>`).join('');if(el.innerHTML!==h)el.innerHTML=h}
-  const arrived=gDist>=GARY_LEN-.01;if(LEVEL===2)put('b-gary',S.position.x,2.1,S.position.z,(state==='won'&&wonT>.3&&wonT<2.2)||(state==='replay'&&rpT>4.4&&rpT<6.6),'Drat… locked out.');else if(LEVEL===3){const cs=l3.client||{},talk=state==='play'&&c3&&(cs.chat||cs.call||(cs.w&&elapsed>.6));put('b-gary',CLIENT.position.x,3.1,CLIENT.position.z,talk||(state==='won'&&wonT>1.6)||(state==='replay'&&rpT>5.2),talk?(cs.w?'Ooh, busy in here.':cs.call?'Hello? Yes, I\'m in the café now.':'Kev! How\'s the caravan?'):'Ahh. All well here.')}else put('b-gary',g.x,2.9,g.y,(state==='won'||state==='replay')&&arrived,'Locked. Lovely.');
+  const arrived=gDist>=GARY_LEN-.01;if(LEVEL===2)put('b-gary',S.position.x,2.1,S.position.z,(state==='won'&&wonT>.3&&wonT<2.2)||(state==='replay'&&rpT>4.4&&rpT<6.6),'Drat… locked out.');else if(LEVEL===3){const cs=l3.client||{},talk=state==='play'&&c3&&(cs.chat||cs.call||(cs.w&&elapsed>.6));put('b-gary',CLIENT.position.x,3.1,CLIENT.position.z,talk||(state==='won'&&wonT>1.6)||(state==='replay'&&rpT>5.2),talk?(cs.w?'Ooh, busy in here.':cs.call?'Hello? Yes, I\'m in the café now.':'Kev! How\'s the caravan?'):'Ahh. All well here.')}else if(LEVEL===4){}else put('b-gary',g.x,2.9,g.y,(state==='won'||state==='replay')&&arrived,'Locked. Lovely.');
+  hud4();
   put('b-cop',COPS[0].position.x,2.3,COPS[0].position.z,LEVEL===2&&state==='won'&&wonT>2.6&&wonT<4.6,'Right, sunshine. You\'re nicked.');
   // Gary off-screen arrow
-  if(LEVEL!==2&&state==='play'&&camSwoop>=1){const p=LEVEL===3?scr(CLIENT.position.x,1.2,CLIENT.position.z):scr(g.x,1.2,g.y);const off=p.x<3||p.x>97||p.y<10||p.y>97;const e=$('edge');e.hidden=!off;const et=LEVEL===3?'Client':'Gary';if($('edge-t').textContent!==et)$('edge-t').textContent=et;if(off){const cx=clamp(p.x,7,93),cy=clamp(p.y,16,92);e.style.left=cx+'%';e.style.top=cy+'%';$('edge-i').style.transform=`rotate(${Math.atan2(p.y-50,p.x-50)*180/Math.PI+90}deg)`}}else $('edge').hidden=true;
+  if((LEVEL===1||LEVEL===3)&&state==='play'&&camSwoop>=1){const p=LEVEL===3?scr(CLIENT.position.x,1.2,CLIENT.position.z):scr(g.x,1.2,g.y);const off=p.x<3||p.x>97||p.y<10||p.y>97;const e=$('edge');e.hidden=!off;const et=LEVEL===3?'Client':'Gary';if($('edge-t').textContent!==et)$('edge-t').textContent=et;if(off){const cx=clamp(p.x,7,93),cy=clamp(p.y,16,92);e.style.left=cx+'%';e.style.top=cy+'%';$('edge-i').style.transform=`rotate(${Math.atan2(p.y-50,p.x-50)*180/Math.PI+90}deg)`}}else $('edge').hidden=true;
   // darkness in the cupboard
   const dk=$('dark');const inside=LEVEL===1&&inCup(pl)&&state==='play';roof.visible=!inside;if(inside){const p=scr(pl.x,.8,pl.y);dk.style.background=`radial-gradient(circle at ${p.x}% ${p.y}%, rgba(15,8,40,0) 6%, rgba(15,8,40,.94) 19%)`}dk.style.opacity=inside?1:0;
 }
@@ -803,7 +830,7 @@ function frame(now){let dt=Math.min(.05,(now-last)/1000);last=now;if(slowmo)dt*=
   renderer.render(scene,usePersp?pcam:cam);if(LEVEL===2)renderPip();overlays();requestAnimationFrame(frame)}
 
 /* ---------- UI flow ---------- */
-const OVS=['ov-quit','ov-title','ov-phone','ov-brief','ov-lock','ov-fail','ov-win','ov-pause','ov-settings','ov-phone2','ov-brief2','ov-door','ov-gate','ov-tail','ov-brief3','ov-first','ov-howto'];
+const OVS=['ov-quit','ov-title','ov-phone','ov-brief','ov-lock','ov-fail','ov-win','ov-pause','ov-settings','ov-phone2','ov-brief2','ov-door','ov-gate','ov-tail','ov-brief3','ov-first','ov-howto','ov-brief4'];
 function show(id){$(id).hidden=false;const b=$(id).querySelector('.btn:not([disabled])');if(b&&id!=='ov-lock')setTimeout(()=>b.focus({preventScroll:true}),50)}
 function hide(id){$(id).hidden=true}
 function only(id){OVS.forEach(hide);if(id)show(id)}
@@ -818,16 +845,17 @@ let pendingLv=null;
 // every way into a level comes through here: the first-time question, the story intro once, then the brief or a countdown
 function beginLevel(n,isRush){audio();music('menu');if(SET.instr==null){pendingLv=[n,isRush];only('ov-first');return}
   if(n===1){LEVEL=1;reset();if(!SEEN[1]){markSeen(1);state='phone';toOverview();only('ov-phone');sfx.ping();goal.x=6;goal.z=20;goal.h=6}else afterIntro()}
+  else if(n===4){LEVEL=4;reset();afterIntro()}
   else if(n===2){LEVEL=2;reset();if(!SEEN[2]){markSeen(2);state='phone';only('ov-phone2');sfx.ping()}else afterIntro()}
   else startL3(isRush)}
-function afterIntro(){if(!SET.instr){startCount();return}state='brief';if(LEVEL===1){toOverview();only('ov-brief')}else{only('ov-brief2');$('piptxt').textContent='Meanwhile, at your desk… a stranger. Lanyard says VISITOR?';$('pip').hidden=false}}
+function afterIntro(){if(!SET.instr){startCount();return}state='brief';if(LEVEL===4){only('ov-brief4')}else if(LEVEL===1){toOverview();only('ov-brief')}else{only('ov-brief2');$('piptxt').textContent='Meanwhile, at your desk… a stranger. Lanyard says VISITOR?';$('pip').hidden=false}}
 function answerFirst(v){SET.instr=v;saveSet();instrLabel();const p=pendingLv||[1];pendingLv=null;beginLevel(p[0],p[1])}
 $('b-first-y').onclick=()=>answerFirst(true);$('b-first-n').onclick=()=>answerFirst(false);
 function instrLabel(){const b=$('b-instr');b.setAttribute('aria-pressed',!!SET.instr);b.textContent=SET.instr?'On':'Off'}
 $('b-instr').onclick=()=>{SET.instr=!SET.instr;saveSet();instrLabel()};instrLabel();
-const BANNER={1:"Gary's coming. Get to your desk and lock your laptop.",2:"A stranger's at your desk. Lock it before the download finishes.",3:"The client's here. Lock your laptop in the far corner."};
+const BANNER={1:"Gary's coming. Get to your desk and lock your laptop.",2:"A stranger's at your desk. Lock it before the download finishes.",3:"The client's here. Lock your laptop in the far corner.",4:"Lock it the moment you get up. Not before."};
 function showBanner(){$('cb-t').textContent=BANNER[LEVEL];$('cb-c').innerHTML=LEVEL===3&&c3?c3.cards.map(c=>`<span class="evs">${c.e} ${c.n}</span>`).join(''):'';$('cbanner').hidden=false}
-$('b-howto').onclick=()=>{const src=$({1:'ov-brief',2:'ov-brief2',3:'ov-brief3'}[LEVEL]).querySelector('.card');const h=$('howto-body');h.innerHTML=src.innerHTML;h.querySelectorAll('button').forEach(b=>b.remove());h.querySelectorAll('[id]').forEach(e=>e.removeAttribute('id'));only('ov-howto')};
+$('b-howto').onclick=()=>{const src=$({1:'ov-brief',2:'ov-brief2',3:'ov-brief3',4:'ov-brief4'}[LEVEL]).querySelector('.card');const h=$('howto-body');h.innerHTML=src.innerHTML;h.querySelectorAll('button').forEach(b=>b.remove());h.querySelectorAll('[id]').forEach(e=>e.removeAttribute('id'));only('ov-howto')};
 $('b-howto-back').onclick=()=>only('ov-pause');
 $('b-play').onclick=()=>beginLevel(1);
 $('b-ohno').onclick=afterIntro;
@@ -858,6 +886,7 @@ $('b-mute').onclick=()=>{muted=!muted;$('b-mute').textContent=muted?'Sound off':
 /* ---------- input ---------- */
 addEventListener('keydown',e=>{
   lastDown[e.code]=performance.now();
+  if(LEVEL===4&&state==='play'&&(e.code==='KeyL'||e.code==='Space')&&!e.metaKey&&!e.ctrlKey){e.preventDefault();if(!e.repeat)l4Press();return}
   if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space'].includes(e.code)&&(state==='play'||state==='lock'))e.preventDefault();
   if((e.code==='Escape'||e.code==='KeyP')&&!e.repeat){if(state==='play'){pauseGame();return}if(state==='paused'&&!$('ov-pause').hidden){resumeGame();return}}
   if(LEVEL===2&&state==='play'&&l2.sub!=='office'&&!e.repeat){if(l2Key(e.code)){e.preventDefault();return}}
@@ -973,11 +1002,12 @@ const PIPS=[[.25,'Meanwhile… he cracks his knuckles.'],[.5,'Meanwhile… feet 
 const FLOOD=['??','Unsubscribe me','WHO IS THIS','Is this a phishing test?','My lawyer is copied in','Sandra here again. Furious.','Please explain','Not paying this'];
 
 function levelSetup(){
-  const two=LEVEL===2,three=LEVEL===3;STREET_OBJS.forEach(o=>o.visible=two);if(typeof L3OBJS!=='undefined'){L3OBJS.forEach(o=>o.visible=three);cafePeople.forEach(p=>p.visible=three);if(!three)$('win-medal').hidden=true}K.visible=LEVEL!==3;$('gicon').className='gary'+(three?' client':'');if(typeof COPS!=='undefined')COPS.forEach(c=>c.visible=false);G.visible=LEVEL===1;S.visible=two;coat.visible=false;stackBirds.forEach(b=>b.visible=false);
+  const two=LEVEL===2,three=LEVEL===3,four=LEVEL===4;STREET_OBJS.forEach(o=>o.visible=two);if(typeof L3OBJS!=='undefined'){L3OBJS.forEach(o=>o.visible=three);cafePeople.forEach(p=>p.visible=three);if(!three&&!four)$('win-medal').hidden=true}K.visible=LEVEL===1||LEVEL===2;$('gicon').className='gary'+(three?' client':'');if(typeof COPS!=='undefined')COPS.forEach(c=>c.visible=false);G.visible=LEVEL===1;S.visible=two;coat.visible=false;stackBirds.forEach(b=>b.visible=false);
   WATCH.userData.home=two?[64.2,ZC-2.75]:three&&c3?c3.wpos:[1.1,1.1];placeP(WATCH,WATCH.userData.home[0],WATCH.userData.home[1],0);
   const i=CIRCLES.findIndex(c=>c[3]==='s');if(i>=0)CIRCLES.splice(i,1);if(two)CIRCLES.push([CHAIR.x,CHAIR.y,.55,'s']);
-  if(P.userData.cup)P.userData.cup.visible=!two;if(P.userData.sand)P.userData.sand.visible=two;
+  if(P.userData.cup)P.userData.cup.visible=!two&&!four;if(P.userData.sand)P.userData.sand.visible=two;
   $('pip').hidden=true;$('sms').hidden=true;$('flood').innerHTML='';$('rbanner').hidden=true;$('cdown').hidden=true;$('cbanner').hidden=true;costT=0;P.visible=true;if(fx){fx.lock.visible=false;fx.conf.forEach(c=>c.m.visible=false);fxT=-1}$('flash').style.opacity=0;$('tail-note').hidden=true;
+  if(four&&typeof setupL4==='function'){setupL4();return}
   if(!two)return;
   l2={sub:'street',lane:1,dl:0,py:0,vy:0,stun:0,slowT:0,slowF:1,texts:0,pips:0,pipT:0,beat:-1,held:null,lunch:true,green:false,sink:0,phase:0,doorWait:0,tw:null,anim:0,smsT:0,flood:0,floodT:0,wonLine:'',wait:false,tour:{}};
   pl.x=X_START;pl.y=ZC;pl.yaw=Math.PI/2;usePersp=true;
@@ -1067,10 +1097,10 @@ function l2Update(dt){
 }
 function l2Win(fb){usedFallback=!!fb;locked=true;state='won';wonT=0;hide('ov-lock');sfx.win();music('menu',true);
   screenMat.map=lockTex;screenMat.needsUpdate=true;setFace(P,{mouth:'grin',eyes:'shut',blush:1,brow:.5});setFace(S,{eyes:'shades',mouth:'wobble',sweat:1});$('pip').hidden=true;$('sms').hidden=true;
-  $('win-lv').textContent='Level 2: The lunch break';$('win-stat').textContent='Download stopped at '+Math.floor(l2.dl*100)+'%';$('win-msg').textContent='The stranger got nothing but your crisps, and the police took it from here.';$('win-note').hidden=!usedFallback;$('end-t').textContent=elapsed.toFixed(1)+'s';
+  $('win-lv').textContent='Bonus: The lunch break';$('win-stat').textContent='Download stopped at '+Math.floor(l2.dl*100)+'%';$('win-msg').textContent='The stranger got nothing but your crisps, and the police took it from here.';$('win-note').hidden=!usedFallback;$('end-t').textContent=elapsed.toFixed(1)+'s';
   const tn=$('tail-note');tn.hidden=l2.held==null;tn.textContent=l2.held?'You held the gate for three pigeons in a trench coat.':'Security star: you stopped the trench coat at the gate.';
   goal.x=34.4;goal.z=15.6;goal.h=2.7;startFx()}
-function caught2(){vib(250);$('fail-lv').textContent='Level 2: The lunch break';$('fail-stat').textContent=(l2.sub==='office'?Math.hypot(pl.x-CHAIR.x,pl.y-CHAIR.y):l2.sub==='street'?(X_DOOR-pl.x)+17:17).toFixed(1)+' metres from your desk';music(null);state='caught';caughtT=0;l2.flood=0;l2.floodT=0;['ov-lock','ov-door','ov-gate','ov-tail'].forEach(hide);$('pip').hidden=true;$('sms').hidden=true;sfx.fail();
+function caught2(){vib(250);$('fail-lv').textContent='Bonus: The lunch break';$('fail-stat').textContent=(l2.sub==='office'?Math.hypot(pl.x-CHAIR.x,pl.y-CHAIR.y):l2.sub==='street'?(X_DOOR-pl.x)+17:17).toFixed(1)+' metres from your desk';music(null);state='caught';caughtT=0;l2.flood=0;l2.floodT=0;['ov-lock','ov-door','ov-gate','ov-tail'].forEach(hide);$('pip').hidden=true;$('sms').hidden=true;sfx.fail();
   usePersp=true;screenMat.map=sentTex;screenMat.needsUpdate=true;placeP(S,CHAIR.x,CHAIR.y,Math.PI);S.position.y=.05;S.rotation.x=0;pose(S,{ax0:-2.8,ax1:-2.8,az0:-.4,az1:.4});setFace(S,{eyes:'shades',mouth:'grin'});
   pcam.fov=44;pcam.updateProjectionMatrix();pcam.position.set(34.45,1.75,14.7);pcam.lookAt(34.4,1.45,17.2);pcam.updateMatrixWorld();
   $('cut').textContent='Sent.';$('cut').hidden=false;$('smsg-from').textContent='From you, to every client';$('smsg-txt').textContent='Dear all clients, please send £50,000 to the account below. Thanks!';$('smsg').hidden=false;$('vig').style.opacity=1;
@@ -1105,17 +1135,17 @@ swipeEl.addEventListener('pointerup',e=>{if(!sw||e.pointerId!==sw.id)return;cons
   if(Math.abs(dx)>28&&Math.abs(dx)>Math.abs(dy))laneShift(dx>0?1:-1);else if(dy<-28)jump();else if(Math.abs(dx)<12&&Math.abs(dy)<12)jump()});
 // level 2 buttons
 function startL2(){audio();music('menu');LEVEL=2;reset();state='phone';only('ov-phone2');sfx.ping()}
-$('b-play2').onclick=()=>beginLevel(2);
+$('b-play2').onclick=()=>beginLevel(2);$('b-play4').onclick=()=>beginLevel(4);
 $('b-ohno2').onclick=afterIntro;
 function startPlay2(){music('game',true);reset();state='play';only();sfx.go();sms(0);l2.texts=1;if(document.activeElement)document.activeElement.blur()}
 $('b-go2').onclick=startPlay2;
 $('b-door').onclick=doorPress;$('b-gate').onclick=gatePress;$('b-badge').onclick=()=>tailChoice('badge');$('b-hold').onclick=()=>tailChoice('hold');
-$('b-next').onclick=()=>{if(LEVEL===1)beginLevel(2);else if(LEVEL===2)beginLevel(3,false);else beginLevel(3,true)};
+$('b-next').onclick=()=>{if(LEVEL===1)beginLevel(4);else if(LEVEL===2||LEVEL===4)beginLevel(3,false);else beginLevel(3,true)};
 reset();
 // keep the win card's next button honest
 let spotSeen=false;
-const nextObs=new MutationObserver(()=>{const b=$('b-next');b.disabled=false;b.textContent=LEVEL===1?'Level 2':LEVEL===2?'Level 3':'Rush hour';b.hidden=LEVEL===3&&rush;const a=$('b-again');a.textContent=LEVEL===3&&rush?'Next café':LEVEL===3?'New café':'Play again';
-  const pri=LEVEL<3?b:a,cls={'b-again':'btn','b-next':'btn teal','b-rep-w':'btn ghost','b-menu-w':'btn off'};['b-again','b-next','b-rep-w','b-menu-w'].forEach(id=>{const e=$(id);if(e===pri){e.className=cls[id];$('w-pri').appendChild(e)}else{e.className=cls[id]+' mini';$('w-sec').appendChild(e)}});
+const nextObs=new MutationObserver(()=>{const b=$('b-next');b.disabled=false;b.textContent=LEVEL===1?'Level 2':LEVEL===2||LEVEL===4?'Level 3':'Rush hour';$('b-rep-w').hidden=LEVEL===4;$('b-rep-f').hidden=LEVEL===4;b.hidden=LEVEL===3&&rush;const a=$('b-again');a.textContent=LEVEL===3&&rush?'Next café':LEVEL===3?'New café':'Play again';
+  const pri=LEVEL!==3?b:a,cls={'b-again':'btn','b-next':'btn teal','b-rep-w':'btn ghost','b-menu-w':'btn off'};['b-again','b-next','b-rep-w','b-menu-w'].forEach(id=>{const e=$(id);if(e===pri){e.className=cls[id];$('w-pri').appendChild(e)}else{e.className=cls[id]+' mini';$('w-sec').appendChild(e)}});
   if(!$('ov-win').hidden){document.querySelector('#ov-win .spot').hidden=spotSeen;spotSeen=true}const r=$('b-retry');r.textContent=LEVEL===3?'New café':'Try again'});nextObs.observe($('ov-win'),{attributes:true,attributeFilter:['hidden']});nextObs.observe($('ov-fail'),{attributes:true,attributeFilter:['hidden']});
 
 /* ---------- the police arrive (level 2 win) ---------- */
@@ -1390,6 +1420,109 @@ function rushLabel(){$('b-rush').textContent=bestStreak?`Rush hour (best ${bestS
 $('b-play3').onclick=()=>beginLevel(3,false);$('b-rush').onclick=()=>beginLevel(3,true);$('b-go3').onclick=startPlay3;
 var L3OBJS=L3SHELL.concat([CAFE,lap3,CLIENT,cone,FRIEND,BIRDS3]);
 
+/* ---------- level 2: desk duty (lock it the moment they get up) ---------- */
+const ROUNDS4=8;
+const EXIT4=[[CHAIR.x,CHAIR.y],[36.2,17.9],[38.3,17.4],[38.3,14.6]],EXIT4_LEN=plen(EXIT4);
+const ZONE4=1.35;
+var CAM4={p:[38.8,3.1,21.8],l:[35.6,.9,16.1],fov:42};
+const workTex=canvasTex(320,210,(g)=>{g.fillStyle='#fff';g.fillRect(0,0,320,210);g.fillStyle='#3b5bff';g.fillRect(0,0,320,34);g.fillStyle='#fff';g.font='bold 18px Verdana, sans-serif';g.fillText('Client report (draft)',12,23);
+  g.fillStyle='#1d1442';for(let r=0;r<6;r++){g.fillRect(14,48+r*25,90,12);g.fillStyle=r%2?'#ff3d7f':'#18c3b0';g.fillRect(118,48+r*25,40+((r*53)%140),12);g.fillStyle='#1d1442'}});
+const EVENTS4=[['📞','Ring ring!','Better take this.'],['☕','Tea round!','Ooh, yes please.'],['🚨','Fire drill!','Not again…'],['📦','Parcel at reception!',"That'll be mine."],
+  ['🍕','Pizza in the kitchen!','Say no more.'],['👋','Got a sec?','Sure, one sec.'],['🎂','Cake by the printer!','Back in a tick.'],['🗓️','Meeting in 2 minutes!','On my way.']];
+const FIDGET4=['*stretches*','*sips tea*','*sneezes*','*cracks knuckles*'];
+Object.assign(sfx,{ring(){[0,1,2,3].forEach(i=>tone(i%2?1180:980,.09,'square',i*.11,.035))},lock4(){tone(300,.06,'square',0,.06);tone(180,.12,'square',.05,.06)}});
+let d4={};var desk4Best=0;try{desk4Best=+localStorage.getItem('lys-desk-best')||0}catch(e){}
+function setupL4(){
+  d4={phase:'idle',t:0,wait:1.6,win:2,round:0,lives:3,times:[],ev:null,evs:EVENTS4.slice().sort(()=>Math.random()-.5),fid:false,sT:0,bandits:0,done:false};
+  usePersp=true;pcam.fov=CAM4.fov;pcam.updateProjectionMatrix();pcam.position.set(...CAM4.p);pcam.lookAt(...CAM4.l);pcam.updateMatrixWorld();
+  Object.assign(goal,{x:35,z:16,h:6});Object.assign(view,goal);
+  pl.x=CHAIR.x;pl.y=CHAIR.y;pl.yaw=Math.PI;P.visible=true;
+  S.visible=false;S.userData.crisps.visible=false;setFace(S,{eyes:'shades',mouth:'smirk'});
+  screenMat.map=workTex;screenMat.needsUpdate=true;ring.visible=true;
+  WATCH.userData.home=[37.4,11.2];placeP(WATCH,37.4,11.2,0)}
+function startPlay4(){music('game',true);state='play';elapsed=0;only();sfx.go();d4.phase='idle';d4.t=0;d4.wait=1.4;if(document.activeElement)document.activeElement.blur()}
+function nextEvent4(){const e=d4.evs[d4.round%d4.evs.length];d4.ev=e;return e}
+function winFor4(){return Math.max(.95,2-.14*d4.round)}
+function l4Press(){
+  if(state!=='play')return;const ph=d4.phase;
+  if(ph==='rise'){const r=d4.t;d4.times.push(r);d4.phase='away';d4.t=0;d4.round++;screenMat.map=lockTex;screenMat.needsUpdate=true;sfx.lock4();vib(40);pop(r<.6?'Speedy! '+r.toFixed(2)+'s':'Locked! '+r.toFixed(2)+'s');return}
+  if(ph==='idle'||ph==='fidget'){d4.lives--;pop('Too early!');sfx.bonk();vib(120);if(!RM)shake=.2;say("Huh? I'm still here.",1.4);d4.phase='idle';d4.t=0;d4.wait=1.2+Math.random();if(d4.lives<=0)fail4()}}
+function fail4(){d4.phase='failed';state='caught';caughtT=0;music(null);sfx.fail();vib(250);
+  const n=d4.times.length;$('fail-lv').textContent='Level 2: Desk duty';$('fail-h').textContent='Hacked!';$('fail-msg').textContent='The bandit got into your laptop three times.';
+  $('fail-stat').textContent=n?`${n} lock${n>1?'s':''} in time, ${(d4.times.reduce((a,b)=>a+b,0)/n).toFixed(2)}s average`:'No locks this time'}
+function enterLock4(){state='lock';lockT=0;keys.clear();show('ov-lock');$('b-fallback').hidden=true;setFace(P,{eyes:'wide',mouth:'o',brow:.6,sweat:1})}
+function l4Win(fb){usedFallback=!!fb;locked=true;state='won';wonT=0;hide('ov-lock');sfx.win();music('menu',true);screenMat.map=lockTex;screenMat.needsUpdate=true;
+  setFace(P,{mouth:'grin',eyes:'shut',blush:1,brow:.5});startFx(34.4,15.25);d4.phase='home';d4.t=0;
+  const n=d4.times.length,avg=n?d4.times.reduce((a,b)=>a+b,0)/n:0,clean=d4.lives===3,medal=clean&&avg<.75?'Gold':(clean||avg<.9)?'Silver':'Bronze';
+  if(!desk4Best||avg<desk4Best){desk4Best=avg;try{localStorage.setItem('lys-desk-best',avg.toFixed(3))}catch(e){}}
+  $('win-lv').textContent='Level 2: Desk duty';$('win-stat').textContent=`${medal} medal: ${avg.toFixed(2)}s average lock`;
+  $('win-msg').textContent=clean?'Not a single break-in. That was the real shortcut at the end, too.':'You locked it for real at the end. That shortcut works on your actual laptop.';
+  const md=$('win-medal');md.hidden=false;md.textContent=medal;md.style.background={Gold:'#d9a520',Silver:'#b9b2a6',Bronze:'#c98a5a'}[medal];
+  $('win-note').hidden=!usedFallback;$('tail-note').hidden=false;$('tail-note').textContent=`Your best average: ${desk4Best.toFixed(2)}s.`}
+function walkAlong4(p,path,d){const L=plen(path),q=along(path,Math.max(0,Math.min(L,d)));placeP(p,q.x,q.y,q.yaw);return q}
+const REV4=EXIT4.slice().reverse();
+function l4Update(dt){
+  // the cue bubble timer and the bandit's lines
+  if(d4.cueT>0)d4.cueT-=dt;if(d4.sT>0)d4.sT-=dt;
+  if(state==='lock'){lockT+=dt;if(lockT>(isTouch?2:3))$('b-fallback').hidden=false;return}
+  if(state==='won'){wonT+=dt;d4.t+=dt;if(wonT>3.4&&$('ov-win').hidden)show('ov-win');return}
+  if(state==='caught'){caughtT+=dt;d4.t+=dt;if(caughtT>2.2&&$('ov-fail').hidden){show('ov-fail');music('menu')}return}
+  if(state!=='play')return;
+  elapsed+=dt;d4.t+=dt;const ph=d4.phase;
+  if(ph==='idle'){if(d4.t>=d4.wait){if(d4.round>=ROUNDS4){d4.phase='final';d4.t=0;d4.ev=['🏠','Home time!',"Right, that's me done."];d4.cueT=2;sfx.ping();say(d4.ev[2],1.6);return}
+      if(d4.round>=1&&!d4.fid&&Math.random()<.45){d4.fid=true;d4.phase='fidget';d4.t=0;say(FIDGET4[Math.floor(Math.random()*FIDGET4.length)],.9);return}
+      d4.fid=false;const e=nextEvent4();d4.phase='rise';d4.t=0;d4.win=winFor4();d4.cueT=1.6;sfx.ring();say(e[2],1.2)}}
+  else if(ph==='fidget'){if(d4.t>.9){d4.phase='idle';d4.t=0;d4.wait=.5+Math.random()*.8}}
+  else if(ph==='rise'){if(d4.t>=d4.win){d4.phase='gone';d4.t=0;screenMat.map=workTex;pop('Too slow!');sfx.bonk()}}
+  else if(ph==='away'){const L=EXIT4_LEN,sp=6.5;if(d4.t*sp>L+1.8){d4.phase='back';d4.t=0}}
+  else if(ph==='back'){const L=EXIT4_LEN,sp=6.5;if(d4.t*sp>=L){d4.phase='idle';d4.t=0;d4.wait=.7+Math.random()*1.2;screenMat.map=workTex;screenMat.needsUpdate=true;say('*types password*',.8)}}
+  else if(ph==='gone'){if(d4.t>.9){d4.phase='bandit';d4.t=0;S.visible=true;d4.bandits++}}
+  else if(ph==='bandit'){const L=EXIT4_LEN,inT=L/6;
+    if(d4.t>=inT&&!d4.sat){d4.sat=true;screenMat.map=sentTex;screenMat.needsUpdate=true;d4.sLine='Ooh, unlocked.';d4.sT=1.5;sfx.squelch&&sfx.squelch();vib(150);d4.lives--}
+    if(d4.t>inT+1.7){d4.sat=false;if(d4.lives<=0){fail4();return}d4.phase='flee';d4.t=0}}
+  else if(ph==='flee'){if(d4.t*7>EXIT4_LEN+1){S.visible=false;d4.phase='back';d4.t=0}}
+  else if(ph==='final'){if(d4.t>.9){pl.x=CHAIR.x;pl.y=CHAIR.y;enterLock4()}}
+}
+function l4Sync(){
+  const ph=d4.phase,t=d4.t,u=P.userData;P.rotation.z=0;P.rotation.x=0;if(u.cup)u.cup.visible=false;if(u.sand)u.sand.visible=false;
+  let q={x:CHAIR.x,y:CHAIR.y};
+  const sitAt=()=>{placeP(P,CHAIR.x,CHAIR.y,Math.PI);P.position.y=.05};
+  if(state==='brief'||state==='count'||ph==='idle'||ph==='failed'){sitAt();const s=Math.sin(time*18)*.12;pose(P,{ax0:-1.25+s,ax1:-1.25-s});setFace(P,{mouth:'flat',brow:.2,look:[0,-1]})}
+  else if(ph==='fidget'){sitAt();pose(P,{ax0:-2.8,ax1:-2.8,az0:-.4,az1:.4,hx:-.2});setFace(P,{eyes:'shut',mouth:'o',blush:1})}
+  else if(ph==='rise'){const k=t/d4.win,st=Math.min(1,k/.3);
+    if(k<.3){placeP(P,CHAIR.x,CHAIR.y,Math.PI+st*1.9);P.position.y=.05+st*.04;pose(P,{ax0:-.4,ax1:-.4,l0:-.3*st})}
+    else{const d=(k-.3)/.7*(ZONE4+.05);q=walkAlong4(P,EXIT4,d);P.position.y=0;walkAnim(P,time*9,.7,false)}
+    setFace(P,{mouth:'smile',brow:.3,look:[1,0]})}
+  else if(ph==='away'){const d=Math.max(ZONE4*.4,t*6.5);q=walkAlong4(P,EXIT4,d);P.position.y=0;walkAnim(P,time*10,.8,false);setFace(P,{mouth:'grin',eyes:'shut',blush:1})}
+  else if(ph==='gone'){q=walkAlong4(P,EXIT4,ZONE4+t*6.5);P.position.y=0;walkAnim(P,time*10,.8,false);setFace(P,{mouth:'smile'})}
+  else if(ph==='bandit'||ph==='flee'){q=walkAlong4(P,EXIT4,EXIT4_LEN)}
+  else if(ph==='back'){const d=EXIT4_LEN-t*6.5;q=walkAlong4(P,EXIT4,Math.max(0,d));if(d<=0)sitAt();else{P.rotation.y+=Math.PI;walkAnim(P,time*10,.8,false)}setFace(P,{mouth:'flat',brow:.3})}
+  else if(ph==='final'||state==='lock'){placeP(P,CHAIR.x,CHAIR.y,Math.PI);P.position.y=.05;pose(P,{ax0:-1.3,ax1:-1.3})}
+  else if(ph==='home'){const d=Math.max(0,(t-.8)*3.5);q=walkAlong4(P,EXIT4,d);P.position.y=0;if(d>0)walkAnim(P,time*8,.6,false);else pose(P,{ax0:-2.7,ax1:-2.7,az0:-.4,az1:.4})}
+  P.visible=!(ph==='bandit'||ph==='flee'||(ph==='away'&&t*6.5>EXIT4_LEN)||(ph==='gone'&&ZONE4+t*6.5>EXIT4_LEN)||(ph==='home'&&(t-.8)*3.5>EXIT4_LEN));
+  pl.x=P.position.x;pl.y=P.position.z;
+  // the bandit
+  if(ph==='bandit'){const inT=EXIT4_LEN/6;if(t<inT){walkAlong4(S,REV4,t*6);S.position.y=0;walkAnim(S,time*12,1,false);setFace(S,{eyes:'shades',mouth:'smirk'})}
+    else{placeP(S,CHAIR.x,CHAIR.y,Math.PI);S.position.y=.05;const s=Math.sin(time*30)*.15;pose(S,{ax0:-1.25+s,ax1:-1.25-s});setFace(S,{eyes:'shades',mouth:'grin'})}}
+  else if(ph==='flee'){walkAlong4(S,EXIT4,t*7);S.position.y=0;walkAnim(S,time*14,1,false);setFace(S,{eyes:'shades',mouth:'o',sweat:1})}
+  else if(ph==='home'&&t>1.6){S.visible=true;const d=(t-1.6)*5,L=EXIT4_LEN;if(d<L){walkAlong4(S,REV4,d);S.position.y=0;walkAnim(S,time*12,1,false);setFace(S,{eyes:'shades',mouth:'smirk'})}
+    else{placeP(S,CHAIR.x,CHAIR.y,Math.PI);S.position.y=.05;pose(S,{ax0:-.4,ax1:-.4});setFace(S,{eyes:'shades',mouth:'wobble',sweat:1});if(!d4.drat){d4.drat=true;d4.sLine='Drat… locked out.';d4.sT=3}}}
+  else if(ph==='failed'){S.visible=true;placeP(S,CHAIR.x+.9,CHAIR.y+.3,Math.PI*.8);S.position.y=0;pose(S,{ax0:-2.8,ax1:-2.8,az0:-.4,az1:.4});setFace(S,{eyes:'shades',mouth:'grin'});if(!d4.won2){d4.won2=true;d4.sLine='Sent to all clients!';d4.sT=4}}
+  else if(ph!=='home')S.visible=false;
+  ring.material.opacity=ph==='rise'?.45+.4*Math.abs(Math.sin(time*10)):.5;
+}
+function hud4(){
+  const live=state==='play'||state==='lock'||state==='won';
+  $('deskpill').hidden=!(LEVEL===4&&live);const b=$('b-lock4');b.hidden=!(LEVEL===4&&state==='play');
+  if(LEVEL!==4){$('b-cue').hidden=true;return}
+  const lv=[0,1,2].map(i=>`<i class="${i<d4.lives?'on':''}"></i>`).join('');if($('d-lives').innerHTML!==lv)$('d-lives').innerHTML=lv;
+  const rt=d4.round>=ROUNDS4?'Final round':`Round ${Math.min(ROUNDS4,d4.round+1)} of ${ROUNDS4}`;if($('d-round').textContent!==rt)$('d-round').textContent=rt;
+  const k=d4.phase==='rise'?Math.min(1,d4.t/d4.win):0;b.style.setProperty('--k',k);b.classList.toggle('hot',d4.phase==='rise');
+  put('b-cue',P.position.x,2.5,P.position.z,state==='play'&&d4.cueT>0&&d4.ev,d4.ev?d4.ev[0]+' '+d4.ev[1]:'');
+  put('b-gary',S.position.x,2.4,S.position.z,S.visible&&d4.sT>0,d4.sLine||'')}
+$('b-lock4').addEventListener('pointerdown',e=>{e.preventDefault();l4Press()});
+$('b-go4').onclick=startPlay4;
+
 /* ---------- error reporting ---------- */
 function showErr(msg){let e=$('errbox');if(!e){e=document.createElement('div');e.id='errbox';e.style.cssText='position:absolute;left:3%;right:3%;bottom:3%;background:#fff;color:#1d1442;border:3px solid #1d1442;border-radius:12px;padding:8px 12px;font:800 13px Verdana,Tahoma,sans-serif;z-index:9';stage.appendChild(e)}e.textContent='Something went wrong. Please screenshot this for the team: '+msg}
 addEventListener('error',ev=>showErr((ev.message||'error')+' at line '+(ev.lineno||'?')));
@@ -1405,7 +1538,7 @@ function toggleFS(){try{if(fsEl()){(document.exitFullscreen||document.webkitExit
 $('b-fs').onclick=toggleFS;$('b-fs2').onclick=toggleFS;fsLabel();
 
 /* ---------- boot ---------- */
-window.__lys={info:()=>({calls:renderer.info.render.calls,tris:renderer.info.render.triangles,geos:renderer.info.memory.geometries,tex:renderer.info.memory.textures}),l2:()=>({sub:l2.sub,lane:l2.lane,dl:l2.dl,py:l2.py,phase:l2.phase,obs:OBS2.map(o=>({k:o.kind,x:o.x,z:o.z,hx:o.hx,hz:o.hz,j:o.jump,hit:o.hit}))}),l3:()=>c3&&{mine:c3.mine,lap:c3.lap,path:c3.you.pts,seenT:c3.seen.t,youT:c3.youT,len:c3.you.len,cards:c3.cards.map(c=>c.k),CX,CZ,pl:[pl.x-CX,pl.y-CZ],state,el:elapsed,chat:!!chat,slip:pl.slip,spill:pl.spill,spilled:l3.spilled,ev:Object.keys(l3.ev),dog:l3.ev&&l3.ev.dog?[l3.ev.dog.x-CX,l3.ev.dog.y-CZ]:null,streak,medal:$('win-medal').textContent,stat:$('win-stat').textContent},get:()=>({kev:kev?[kev.x,kev.y]:null,music:wantTrack,state,x:pl.x,y:pl.y,g:gDist/GARY_LEN,t:elapsed,spill:pl.spill,chat:!!chat})};
+window.__lys={info:()=>({calls:renderer.info.render.calls,tris:renderer.info.render.triangles,geos:renderer.info.memory.geometries,tex:renderer.info.memory.textures}),l2:()=>({sub:l2.sub,lane:l2.lane,dl:l2.dl,py:l2.py,phase:l2.phase,obs:OBS2.map(o=>({k:o.kind,x:o.x,z:o.z,hx:o.hx,hz:o.hz,j:o.jump,hit:o.hit}))}),l3:()=>c3&&{mine:c3.mine,lap:c3.lap,path:c3.you.pts,seenT:c3.seen.t,youT:c3.youT,len:c3.you.len,cards:c3.cards.map(c=>c.k),CX,CZ,pl:[pl.x-CX,pl.y-CZ],state,el:elapsed,chat:!!chat,slip:pl.slip,spill:pl.spill,spilled:l3.spilled,ev:Object.keys(l3.ev),dog:l3.ev&&l3.ev.dog?[l3.ev.dog.x-CX,l3.ev.dog.y-CZ]:null,streak,medal:$('win-medal').textContent,stat:$('win-stat').textContent},l4:()=>({...d4,evs:undefined,state,cam:CAM4}),setCam4:c=>{Object.assign(CAM4,c);pcam.fov=CAM4.fov;pcam.updateProjectionMatrix();pcam.position.set(...CAM4.p);pcam.lookAt(...CAM4.l);pcam.updateMatrixWorld()},get:()=>({kev:kev?[kev.x,kev.y]:null,music:wantTrack,state,x:pl.x,y:pl.y,g:gDist/GARY_LEN,t:elapsed,spill:pl.spill,chat:!!chat})};
 function start(){resize();$('loading').hidden=true;requestAnimationFrame(frame)}
 window.claude?.hot?.snapshot?.(()=>({mac:isMac,muted}));
 const go=()=>{if(window.claude?.hot?.ready)window.claude.hot.ready(d=>{if(d&&typeof d.mac==='boolean')setOS(d.mac);start()});else start()};
