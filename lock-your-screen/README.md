@@ -24,7 +24,7 @@ A short, silly 3D game that teaches one habit: lock your screen whenever you get
 
 Every run builds a new café from twelve furniture pieces, then picks two event cards (spilt latte, a waiter, a dog on a long lead, a pram, the client stopping for a chat, your friend nipping to the loo, a queue, or the client taking a call). Your laptop is always in the far corner from the counter, so every run is a proper journey.
 
-The client always comes in through the side or back door. To make each café fair, the game times their entrance so a tidy run beats their gaze by roughly 2 to 4 seconds: they may pause at the door, visit the counter or head straight to a seat, and never walk faster than you. Medals: gold for 3 seconds to spare with your coffee intact, silver for an intact coffee or 2 seconds to spare, bronze for just making it. Rush hour chains cafés with more events and a faster client; your best streak is saved in the browser.
+The client always comes in through the side or back door. To make each café fair, the game times their entrance so a tidy run beats their gaze by roughly 2 to 4 seconds: they may pause at the door, visit the counter or head straight to a seat, and never walk faster than you. Medals: gold for 3 seconds to spare with your coffee intact, silver for an intact coffee or 2 seconds to spare, bronze for just making it. Rush hour (a button on the level 3 briefing card) chains cafés with more events and a faster client; your best streak is saved in the browser.
 
 ## Level 2: desk duty
 
@@ -32,4 +32,4 @@ A close-up of your desk. Something keeps calling you away (tea round, fire drill
 
 ## Bonus level: the lunch break
 
-The original level 2 runner, now reached from the "Bonus level" link on the title screen.
+The original level 2 runner, now a hidden Easter egg: click the last key of the shortcut on the title screen (Q on Mac, L on Windows).
