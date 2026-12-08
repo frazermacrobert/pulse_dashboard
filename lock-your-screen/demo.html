@@ -487,8 +487,8 @@ function setFace(p,f){const u=p.userData,k=JSON.stringify(f);if(u.fkey===k)retur
   const lx=f.look?f.look[0]:0,ly=f.look?f.look[1]:0,wide=f.eyes==='wide';
   u.eyes.forEach(e=>{e.p.position.set(lx*.045,-ly*.045,.12);e.p.scale.set(wide?.75:1,wide?.75:1,.45)});
   const needLids=f.eyes==='shut'||f.eyes==='narrow';
-  if(needLids&&!u.lids){u.lids=u.eyes.map(e=>{const l=add(new T.SphereGeometry(.148,16,10,0,Math.PI*2,0,Math.PI*.5),feltSheen(u.sk),0,0,0,e.e);l.rotation.x=.25;return l})}
-  if(u.lids)u.lids.forEach(l=>{l.visible=needLids;l.scale.set(1,1,1);l.rotation.x=f.eyes==='shut'?1.45:.55});
+  if(needLids&&!u.lids){u.lids=u.eyes.map(e=>{const l=add(new T.SphereGeometry(.162,20,12,0,Math.PI*2,0,Math.PI*.5),feltSheen(u.sk),0,0,0,e.e);l.rotation.x=.25;return l})}
+  if(u.lids)u.lids.forEach(l=>{l.visible=needLids;l.scale.set(1,1,1);l.rotation.x=f.eyes==='shut'?1.45:.18});
   if(f.eyes==='shades'&&!u.shades){const sg=new T.Group();u.head.add(sg);[-1,1].forEach(s=>add(rbox(.26,.17,.05,.04),plainM('#111111',{roughness:.2}),s*.13,.27,u.R*.74+.12,sg));add(new T.BoxGeometry(.1,.03,.03),plainM('#111'),0,.3,u.R*.74+.12,sg);u.shades=sg}
   if(u.shades)u.shades.visible=f.eyes==='shades';
   if(f.sweat&&!u.sweat){u.sweat=add(sph(.06,10,8),plainM('#9fd8f5',{roughness:.2}),.42,.32,.12,u.head);u.sweat.scale.y=1.4}
