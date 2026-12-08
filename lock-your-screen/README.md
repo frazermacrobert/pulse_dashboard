@@ -1,4 +1,6 @@
-# Lock Your Screen
+# Lock It Down
+
+(Previously called Lock Your Screen. The folder keeps its old name so existing links still work.)
 
 A short, silly 3D game that teaches one habit: lock your screen whenever you get up.
 
