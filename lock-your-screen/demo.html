@@ -669,7 +669,7 @@ let AC=null,muted=false;
 const SET={sfx:4,mus:4,pres:false,instr:null};try{const v=JSON.parse(localStorage.getItem('lys-settings')||'{}');SET.pres=v.pres===true;if(typeof v.instr==='boolean')SET.instr=v.instr;if(v.sfx>=0&&v.sfx<=5)SET.sfx=v.sfx;if(v.mus>=0&&v.mus<=5)SET.mus=v.mus}catch(e){}
 function saveSet(){try{localStorage.setItem('lys-settings',JSON.stringify(SET))}catch(e){}}
 function audio(){setTimeout(ambience,0);try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume()}catch(e){AC=null}}
-const firstGesture=()=>{audio();if(!wantTrack&&state==='title')music('menu')};addEventListener('pointerdown',firstGesture,{once:true});addEventListener('keydown',firstGesture,{once:true});
+const firstGesture=()=>{audio();if(state==='title')music('menu')};addEventListener('pointerdown',firstGesture,{once:true});addEventListener('keydown',firstGesture,{once:true});setTimeout(()=>{if(state==='title'&&!wantTrack)music('menu')},300);
 function tone(f,d,type,when,vol,f2){if(!AC||muted||!SET.sfx)return;vol=(vol||.05)*SET.sfx/4;const t=AC.currentTime+(when||0),o=AC.createOscillator(),g=AC.createGain();o.type=type||'square';o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(vol||.05,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+d+.05)}
 function vib(p){try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}}
 let amb=null;function ambience(){if(!AC||amb)return;try{const len=AC.sampleRate*2,b=AC.createBuffer(1,len,AC.sampleRate),d=b.getChannelData(0);let l=0;for(let i=0;i<len;i++){l=(l+.02*(Math.random()*2-1))/1.02;d[i]=l*3}
@@ -697,7 +697,7 @@ let pl,kev,gDist=0,elapsed=0,chat=null,kevCool=0,kevLine=0,popT=0,popTxt='',meTx
 const keys=new Set(),lastDown={};
 const RUNKEYS=['Space','ShiftLeft','ShiftRight'];
 function runHeld(){const now=performance.now();return RUNKEYS.some(k=>keys.has(k)&&now-(lastDown[k]||0)<4000)}
-function reset(){keys.clear();if(typeof tr!=='undefined'){touchRun=false;tr.classList.remove('on')}pl={x:START.x,y:START.y,yaw:Math.PI*.75,spill:0,slip:0,inv:0,stun:0,moving:false,run:false,ph:0,vx:0,vy:0};kev={x:22,y:11,vx:1.6,yaw:0,ph:0};
+function reset(){keys.clear();if(typeof tr!=='undefined'){touchRun=false;tr.classList.remove('on')}pl={x:START.x,y:START.y,yaw:Math.PI*.75,spill:0,slip:0,inv:0,stun:0,moving:false,run:false,ph:0,vx:0,vy:0};kev={x:22,y:11,vx:1.6,yaw:0,ph:0,s:2.2,dir:1};
   gDist=0;elapsed=0;chat=null;kevCool=0;popT=0;meT=0;locked=false;caughtT=0;wonT=0;lockT=0;shake=0;slowmo=false;usedFallback=false;
   puddles.forEach(p=>scene.remove(p));puddles=[];splash.visible=false;screenMat.map=chatTex;screenMat.needsUpdate=true;roof.visible=true;arrow.visible=false;usePersp=false;
   setFace(P,{});setFace(G,{stache:1,brow:.1,mouth:'flat'});setFace(K,{mouth:'smile',brow:.4,blush:1});P.rotation.set(0,0,0);G.rotation.x=0;
@@ -758,13 +758,18 @@ function updatePlayer(dt){
   doors.forEach(d=>{if(d.open>.35&&pl.x<4&&pl.x>4-2.2*d.open-PR&&Math.abs(pl.y-(d.y0+.15))<PR+.2&&pl.stun<=0&&pl.inv<=0){pl.stun=.5;pl.inv=1;pl.y+=pl.y>d.y0?.5:-.5;sfx.bonk();pop('Bonk!');costPop(.5);vib(60);collide(pl,PR)}});
   if(Math.hypot(pl.x-CHAIR.x,pl.y-CHAIR.y)<(LEVEL===2?1.45:1.05))enterLock();
 }
+const KEVP=[[19.8,11],[22.2,11],[22.2,18.6],[17.6,18.6],[27.8,18.6]],KEVP_LEN=plen(KEVP);
 function updateKev(dt){
   if(kevCool>0)kevCool-=dt;if(kev.sayT>0)kev.sayT-=dt;
   if(chat){kev.yaw=Math.atan2(pl.x-kev.x,pl.y-kev.y);return}
   const d=Math.hypot(pl.x-kev.x,pl.y-kev.y);
   if(state==='play'&&kevCool<=0&&d<3.6&&!pl.slip){const a=Math.atan2(pl.y-kev.y,pl.x-kev.x);kev.x+=Math.cos(a)*2.7*dt;kev.y+=Math.sin(a)*2.7*dt;kev.yaw=Math.atan2(Math.cos(a),Math.sin(a));kev.ph+=dt*8}
-  else{kev.x+=kev.vx*dt;if(kev.x>24.2){kev.x=24.2;kev.vx=-Math.abs(kev.vx)}if(kev.x<19.8){kev.x=19.8;kev.vx=Math.abs(kev.vx)}kev.y+=(11-kev.y)*Math.min(1,dt*2);kev.yaw=kev.vx>0?Math.PI/2:-Math.PI/2;kev.ph+=dt*7}
-  collide(kev,.35);kev.x=clamp(kev.x,17.5,26.5);kev.y=clamp(kev.y,8.8,13.4);
+  else{// patrol: the aisle between the desks, down the gap, then along the main corridor most players use
+    const q=along(KEVP,kev.s),dx=q.x-kev.x,dy=q.y-kev.y,dq=Math.hypot(dx,dy);
+    if(dq>.25){const v=1.9*dt/dq;kev.x+=dx*Math.min(1,v);kev.y+=dy*Math.min(1,v);kev.yaw=Math.atan2(dx,dy)}
+    else{kev.s+=kev.dir*1.6*dt;if(kev.s>=KEVP_LEN){kev.s=KEVP_LEN;kev.dir=-1}if(kev.s<=0){kev.s=0;kev.dir=1}const q2=along(KEVP,kev.s);kev.x=q2.x;kev.y=q2.y;kev.yaw=q2.yaw+(kev.dir<0?Math.PI:0)}
+    kev.ph+=dt*7}
+  collide(kev,.35);kev.x=clamp(kev.x,17.2,28);kev.y=clamp(kev.y,8.8,19.2);
   if(state==='play'&&!chat&&kevCool<=0&&!pl.slip&&d<.95){vib(80);chat={n:0,t:0,next:0,h:0};keys.clear();setFace(K,{mouth:'talk',brow:.7,blush:1});$('b-mash').hidden=false}
 }
 function enterLock(){state='lock';if(LEVEL===1){pl.x=CHAIR.x;pl.y=CHAIR.y;pl.yaw=Math.PI}else{pl.yaw=Math.atan2(CHAIR.x-pl.x,CHAIR.y-pl.y)}pl.moving=false;lockT=0;keys.clear();show('ov-lock');$('b-fallback').hidden=true;goal.x=34.2;goal.z=16;goal.h=3.6;setFace(P,{eyes:'wide',mouth:'o',brow:.6,sweat:1,look:[0,-1]})}
@@ -837,12 +842,12 @@ function overlays(){
   $('dlpill').hidden=LEVEL!==2;$('gpill').hidden=LEVEL===2||LEVEL===4;$('spill').hidden=LEVEL===2||LEVEL===4;if(LEVEL===2&&live){const pc=Math.floor(l2.dl*100);$('dlfill').style.width=(l2.dl*100)+'%';if($('dlpct').textContent!==pc+'%')$('dlpct').textContent=pc+'%'}
   if(live){const pr=clamp(gDist/GARY_LEN,0,1);$('gicon').style.left=(pr*100)+'%';$('track').className='track'+(pr>.7?' hot':'');$('slosh').style.width=(pl.spill*100)+'%';$('slosh').className=pl.spill>.7?'hot':'';$('hlap').className='lap'+(locked?' lk':'')}
   const intro=(state==='brief'||state==='count')&&LEVEL===1;
-  put('l-you',pl.x,2.4,pl.y,intro);const g=along(GARY_PATH,gDist);put('l-gary',g.x,2.9,g.y,intro);put('l-lap',34.4,2.2,15.2,intro);
+  put('l-you',pl.x,2.4,pl.y,intro);const g=along(GARY_PATH,gDist);$('l-gary').hidden=true;if(LEVEL!==3)$('l-lap').hidden=true;
   put('b-kev',kev.x,LEVEL===3?1.4:2.2,kev.y,(chat||kev.sayT>0)&&state==='play',chat?(LEVEL===3?['Woof!','*licks your hand*','Woof woof!','*rolls over*']:['So, my weekend…','…the caravan…','…my sister\'s dog…','…anyway, the caravan…'])[Math.floor(chat.t/1.1)%4]:kevLine);
   put('b-me',pl.x,2.1,pl.y,(state==='phone'||(meT>0&&(state==='play'||state==='replay'))),state==='phone'?'Bzzt!':meTxt);
   put('b-pop',pl.x,2.6,pl.y,popT>0&&state==='play',popTxt);
   put('b-cost',pl.x,(LEVEL===2&&l2.sub!=='office')?1.8:2.0,pl.y,costT>0&&state==='play',costTxt);
-  put('l-kev',kev.x,2.4,kev.y,intro);if(LEVEL===3){const i3=state==='brief'||state==='count';put('l-you',pl.x,2.3,pl.y,i3);put('l-lap',lap3.position.x,1.9,lap3.position.z,i3);put('l-client',CLIENT.position.x,2.6,CLIENT.position.z,i3)}else $('l-client').hidden=true;if(LEVEL===2)put('l-you',pl.x,2.3,pl.y,state==='brief'||state==='count');
+  $('l-kev').hidden=true;if(LEVEL===3){const i3=state==='brief'||state==='count';put('l-you',pl.x,2.3,pl.y,i3);put('l-lap',lap3.position.x,1.9,lap3.position.z,i3);put('l-client',CLIENT.position.x,2.6,CLIENT.position.z,i3)}else $('l-client').hidden=true;if(LEVEL===2)put('l-you',pl.x,2.3,pl.y,state==='brief'||state==='count');
   if(chat){put('b-mash',pl.x,-.1,pl.y,true);const el=$('b-mash');const h=(isTouch?'Mash or hold Run ':'Mash or hold Space ')+[0,1,2,3,4,5].map(i=>`<span class="${i<chat.n?'on':''}"></span>`).join('');if(el.innerHTML!==h)el.innerHTML=h}
   const arrived=gDist>=GARY_LEN-.01;if(LEVEL===2)put('b-gary',S.position.x,2.1,S.position.z,(state==='won'&&wonT>.3&&wonT<2.2)||(state==='replay'&&rpT>4.4&&rpT<6.6),'Drat… locked out.');else if(LEVEL===3){const cs=l3.client||{},talk=state==='play'&&c3&&(cs.chat||cs.call||(cs.w&&elapsed>.6));put('b-gary',CLIENT.position.x,3.1,CLIENT.position.z,talk||(state==='won'&&wonT>1.6)||(state==='replay'&&rpT>5.2),talk?(cs.w?'Ooh, busy in here.':cs.call?'Hello? Yes, I\'m in the café now.':'Kev! How\'s the caravan?'):'Ahh. All well here.')}else if(LEVEL===4){}else put('b-gary',g.x,2.9,g.y,(state==='won'||state==='replay')&&arrived,'Locked. Lovely.');
   hud4();
@@ -1574,7 +1579,7 @@ function toggleFS(){try{if(fsEl()){(document.exitFullscreen||document.webkitExit
 $('b-fs').onclick=toggleFS;$('b-fs2').onclick=toggleFS;fsLabel();
 
 /* ---------- boot ---------- */
-var PEEK=null;window.__lys={peek:c=>{PEEK=c},info:()=>({calls:renderer.info.render.calls,tris:renderer.info.render.triangles,geos:renderer.info.memory.geometries,tex:renderer.info.memory.textures}),l2:()=>({sub:l2.sub,lane:l2.lane,dl:l2.dl,py:l2.py,phase:l2.phase,obs:OBS2.map(o=>({k:o.kind,x:o.x,z:o.z,hx:o.hx,hz:o.hz,j:o.jump,hit:o.hit}))}),l3:()=>c3&&{mine:c3.mine,lap:c3.lap,path:c3.you.pts,seenT:c3.seen.t,youT:c3.youT,len:c3.you.len,cards:c3.cards.map(c=>c.k),CX,CZ,pl:[pl.x-CX,pl.y-CZ],state,el:elapsed,chat:!!chat,slip:pl.slip,spill:pl.spill,spilled:l3.spilled,ev:Object.keys(l3.ev),dog:l3.ev&&l3.ev.dog?[l3.ev.dog.x-CX,l3.ev.dog.y-CZ]:null,streak,medal:$('win-medal').textContent,stat:$('win-stat').textContent},l4:()=>({...d4,evs:undefined,state,cam:CAM4}),setCam4:c=>{Object.assign(CAM4,c);pcam.fov=CAM4.fov;pcam.updateProjectionMatrix();pcam.position.set(...CAM4.p);pcam.lookAt(...CAM4.l);pcam.updateMatrixWorld()},get:()=>({kev:kev?[kev.x,kev.y]:null,music:wantTrack,state,x:pl.x,y:pl.y,g:gDist/GARY_LEN,t:elapsed,spill:pl.spill,chat:!!chat})};
+var PEEK=null;window.__lys={peek:c=>{PEEK=c},info:()=>({calls:renderer.info.render.calls,tris:renderer.info.render.triangles,geos:renderer.info.memory.geometries,tex:renderer.info.memory.textures}),l2:()=>({sub:l2.sub,lane:l2.lane,dl:l2.dl,py:l2.py,phase:l2.phase,obs:OBS2.map(o=>({k:o.kind,x:o.x,z:o.z,hx:o.hx,hz:o.hz,j:o.jump,hit:o.hit}))}),l3:()=>c3&&{mine:c3.mine,lap:c3.lap,path:c3.you.pts,seenT:c3.seen.t,youT:c3.youT,len:c3.you.len,cards:c3.cards.map(c=>c.k),CX,CZ,pl:[pl.x-CX,pl.y-CZ],state,el:elapsed,chat:!!chat,slip:pl.slip,spill:pl.spill,spilled:l3.spilled,ev:Object.keys(l3.ev),dog:l3.ev&&l3.ev.dog?[l3.ev.dog.x-CX,l3.ev.dog.y-CZ]:null,streak,medal:$('win-medal').textContent,stat:$('win-stat').textContent},l4:()=>({...d4,evs:undefined,state,cam:CAM4}),setCam4:c=>{Object.assign(CAM4,c);pcam.fov=CAM4.fov;pcam.updateProjectionMatrix();pcam.position.set(...CAM4.p);pcam.lookAt(...CAM4.l);pcam.updateMatrixWorld()},tracks:()=>Object.fromEntries(Object.entries(TRACKS).map(([k,t])=>[k,{paused:t.a.paused,vol:+t.a.volume.toFixed(2),target:+t.target.toFixed(2),err:t.a.error&&t.a.error.code}])),get:()=>({kev:kev?[kev.x,kev.y]:null,music:wantTrack,state,x:pl.x,y:pl.y,g:gDist/GARY_LEN,t:elapsed,spill:pl.spill,chat:!!chat})};
 function start(){resize();$('loading').hidden=true;requestAnimationFrame(frame)}
 window.claude?.hot?.snapshot?.(()=>({mac:isMac,muted}));
 const go=()=>{if(window.claude?.hot?.ready)window.claude.hot.ready(d=>{if(d&&typeof d.mac==='boolean')setOS(d.mac);start()});else start()};
