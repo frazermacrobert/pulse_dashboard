@@ -1,0 +1,36 @@
+/* The character sheet as puppet specs. Each entry is matched by eye to its portrait in references/puppets
+   (file name in the comment). Kev and the watcher are fictional and have no portrait. */
+window.CAST = {
+  mark:    { portrait: 'mark-cfo-1', skin: '#d9601e', hair: '#24160f', brows: '#3b2416', hairStyle: 'crop', nose: 'long', noseColour: '#d0571c', facial: 'stubble', outfit: { top: '#9db9d8', jacket: '#26282f', collar: '#9db9d8', trousers: '#26282f' } },
+  memo:    { portrait: 'memo-business-development-1', skin: '#c8652c', hair: '#2a1a12', hairStyle: 'manbun', nose: 'long', facial: 'beard', outfit: { top: '#a8a49c', trousers: '#3a3550' } },
+  charlie: { portrait: 'charlie-content-1', skin: '#e07a2a', hair: '#6a4024', hairStyle: 'bob', nose: 'round', glasses: { frame: '#2a1d16' }, outfit: { top: '#3d6fae', collar: '#3d6fae', trousers: '#2f3340' } },
+  chris:   { portrait: 'chris-design-1', skin: '#efae4c', hair: '#a8733e', hairStyle: 'quiff', nose: 'round', outfit: { top: '#c2563a', pattern: 'check', pattern2: '#2b3a5a', collar: '#c2563a', trousers: '#2f3340' } },
+  cass:    { portrait: 'cass-project-management-1', skin: '#d8742c', hair: '#21160f', hairStyle: 'bob', nose: 'round', outfit: { top: '#24304e', pattern: 'stripe', pattern2: '#e9e6df', trousers: '#2f3340' } },
+  craig:   { portrait: 'craig-design-1', skin: '#e2843a', hair: '#24160f', hairStyle: 'crop', nose: 'round', facial: 'beard', outfit: { top: '#1d1d22', trousers: '#2f3340' } },
+  emily:   { portrait: 'emily-motion-1', skin: '#ee9a3c', hair: '#5a3a22', hairStyle: 'curly', nose: 'ball', noseColour: '#f06a7a', glasses: { frame: '#c9b8a0' }, outfit: { top: '#e7dec6', bib: '#6f8b5c', trousers: '#6f8b5c' } },
+  jonny:   { portrait: 'jonny-design-1', skin: '#e9a868', hair: '#5a3620', hairStyle: 'quiff', nose: 'round', facial: 'stubble', outfit: { top: '#3a2a26', pattern: 'check', pattern2: '#1c1414', trousers: '#2f3340' } },
+  nats:    { portrait: 'nats-finance-1', skin: '#e8a066', hair: '#3c2418', hairStyle: 'bob', nose: 'round', outfit: { top: '#1d1d22', trousers: '#1d1d22' } },
+  miles:   { portrait: 'miles-motion-1', skin: '#e07a2a', hair: '#7a4a26', hairStyle: 'quiff', nose: 'round', outfit: { top: '#33452e', pattern: 'check', pattern2: '#151d14', jacket: '#33452e', collar: '#8c8a84', trousers: '#2f3340' } },
+  al:      { portrait: 'al-consultant-1', skin: '#e4823c', hair: '#3a2416', hairStyle: 'crop', nose: 'round', facial: 'stubble', outfit: { top: '#2c3a2a', jacket: '#7a6652', collar: '#2c3a2a', trousers: '#3a3550' } },
+  pip:     { portrait: 'pip-design-1', skin: '#e99a5a', hair: '#2a1a12', hairStyle: 'long', nose: 'round', outfit: { top: '#5d6a3e', trousers: '#2f3340' } },
+  josh:    { portrait: 'josh-design-1', skin: '#b8693a', hair: '#2a1a12', hairStyle: 'curly', nose: 'round', facial: 'beard', outfit: { top: '#1c2232', trousers: '#1c2232' } },
+  hayley:  { portrait: 'hayley-consultant-1', skin: '#f2b45a', hair: '#b07c44', hairStyle: 'wavy', nose: 'round', glasses: { frame: '#16120f', r: .118 }, outfit: { top: '#ece2cc', trousers: '#3a3550' } },
+  sue:     { portrait: 'sue-exec-assistant-1', skin: '#ec8a2c', hair: '#8a5a30', hairStyle: 'bun', nose: 'round', glasses: { frame: '#16120f' }, outfit: { top: '#2a2420', pendant: 1, trousers: '#2a2420' } },
+  emma:    { portrait: 'emma-marketing-1', skin: '#f0a040', hair: '#e2b45a', hairStyle: 'long', nose: 'round', outfit: { top: '#1d1d22', trousers: '#1d1d22' } },
+  frazer:  { portrait: 'frazer-consultant-1', skin: '#e78a3c', hair: '#5a3620', hairStyle: 'quiff', nose: 'long', facial: 'stubble', outfit: { top: '#18181c', trousers: '#2f3340' } },
+  ro:      { portrait: 'ro-ceo-1', skin: '#f0a040', hair: '#f1dfae', hairStyle: 'long', fringe: 1, nose: 'round', outfit: { top: '#3a5a8a', trousers: '#3a5a8a' } },
+  kay:     { portrait: 'kay-ops-1', skin: '#f0a63c', hair: '#e2c27a', hairStyle: 'long', nose: 'round', outfit: { top: '#18181c', turtle: 1, trousers: '#18181c' } },
+  russ:    { portrait: 'russ-design-1', skin: '#d8782e', hair: '#3a2416', hairStyle: 'crop', nose: 'round', facial: 'beard', outfit: { top: '#9c9a94', trousers: '#2f3340' } },
+  sam:     { portrait: 'sam-project-management-1', skin: '#f0a040', hair: '#c08a4a', hairStyle: 'bob', nose: 'round', outfit: { top: '#18181c', collar: '#f1efe9', trousers: '#18181c' } },
+  shelley: { portrait: 'shelley-hr-1', skin: '#f2a85a', hair: '#4a2c1a', hairStyle: 'quiff', nose: 'round', outfit: { top: '#18181c', trousers: '#18181c' } },
+  ste:     { portrait: 'ste-content-1', skin: '#d8742c', hair: '#24160f', hairStyle: 'crop', nose: 'round', facial: 'stubble', outfit: { top: '#18181c', turtle: 1, trousers: '#18181c' } },
+  // spares from the sheet for later levels
+  ak:      { portrait: 'ak-design-1', skin: '#d8452c', hair: '#3a2416', hairStyle: 'bald', sides: 1, nose: 'ball', noseColour: '#e2335c', glasses: { frame: '#3a1a14' }, outfit: { top: '#1d1d22', trousers: '#1d1d22' } },
+  bibs:    { portrait: 'bibs-ops-1', skin: '#f0b860', hair: '#c08a4a', hairStyle: 'bald', nose: 'long', outfit: { top: '#1d1d22', trousers: '#1d1d22' } },
+  gonzalo: { portrait: 'gonzalo-consultant-1', skin: '#e0602a', hair: '#3a2416', hairStyle: 'bald', sides: 1, nose: 'round', outfit: { top: '#e6e8ee', pattern: 'stripe', pattern2: '#5a6a8a', jacket: '#1d1d22', collar: '#e6e8ee', trousers: '#1d1d22' } },
+  pete:    { portrait: 'pete-design-1', skin: '#e07a3a', hair: '#8a4a26', hairStyle: 'quiff', nose: 'round', facial: 'beard', glasses: { frame: '#16120f' }, outfit: { top: '#f1efe9', jacket: '#18181c', collar: '#f1efe9', tie: '#18181c', trousers: '#18181c' } },
+  jo:      { portrait: 'jo-consultant-1', skin: '#e8963c', hair: '#9a958e', hairStyle: 'bob', nose: 'round', outfit: { top: '#18181c', trousers: '#18181c' } },
+  // fictional
+  kev:     { skin: '#c97a40', hair: '#ff7a2f', hairStyle: 'cap', nose: 'round', facial: 'stubble', outfit: { top: '#3ddc84', trousers: '#3a3550' } },
+  watcher: { skin: '#f2b07a', hair: '#7a3b1e', hairStyle: 'long', nose: 'round', outfit: { top: '#c8102e', trousers: '#1f6b3a' } },
+};

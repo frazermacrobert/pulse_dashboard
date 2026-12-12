@@ -10,6 +10,7 @@ A short, silly 3D game that teaches one habit: lock your screen whenever you get
 - `music/`: menu track (with lyrics) and gameplay track (instrumental).
 - `offline/`: a self-contained copy for presenting without internet. Rebuild it with `python3 build_offline.py` after changing `demo.html`.
 - `vendor/`: three.js and fonts used by the offline build (licences in `vendor/LICENCES.md`).
+- `js/puppet.js` and `js/cast.js`: the felt hand puppets and the cast list. Level 1's people are all built from the character sheet in `references/puppets/` (Mark is the boss, Memo is you); `puppet-lab/` shows them on their own. The textures they use are in `assets/felt/`, and the talking-head portraits in `assets/faces/`.
 - `level-1-map.html`, `level-2-plan.html`, `level-3-plan.html`, `style-frames.html`: design documents.
 - `index.html`: the first 2D prototype, kept for reference.
 

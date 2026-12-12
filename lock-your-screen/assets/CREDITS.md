@@ -5,8 +5,8 @@ Assets from [Poly Haven](https://polyhaven.com), all licensed CC0 (public domain
 | Asset | Type | Author(s) | Link | Where it's used |
 |---|---|---|---|---|
 | Studio Small 08 | HDRI (1k) | Sergej Majboroda | https://polyhaven.com/a/studio_small_08 | Image-based lighting in the Poly Haven test keyframes (not yet in the live game) |
-| Polar Fleece | Texture (1k: normal, roughness, detail from diffuse) | colormass, Rico Cilliers | https://polyhaven.com/a/polar_fleece | Puppet fleece in the test keyframes |
-| Caban | Texture (1k: normal, roughness, detail from diffuse) | colormass, Rico Cilliers | https://polyhaven.com/a/caban | Felt set pieces and the patchwork floor in the test keyframes |
+| Polar Fleece | Texture (1k: normal, roughness, detail from diffuse) | colormass, Rico Cilliers | https://polyhaven.com/a/polar_fleece | Puppet skin and hair in the game (`assets/felt/fleece_*.jpg`, 512 px copies) and the test keyframes |
+| Caban | Texture (1k: normal, roughness, detail from diffuse) | colormass, Rico Cilliers | https://polyhaven.com/a/caban | Puppet clothes in the game (`assets/felt/wool_*.jpg`, 512 px copies), plus felt set pieces and the patchwork floor in the test keyframes |
 | Plywood | Texture (1k: normal, roughness, detail from diffuse) | Rob Tuytel | https://polyhaven.com/a/plywood | Wooden walls, desks and counters in the test keyframes |
 | Potted Plant 02 | Model (GLB, 1k textures) | Rico Cilliers | https://polyhaven.com/a/potted_plant_02 | Office plants in the test keyframes |
 | Wet Floor Sign 01 | Model (GLB, 1k textures) | Fran Calvente | https://polyhaven.com/a/WetFloorSign_01 | By the kitchen spill in the test keyframes |

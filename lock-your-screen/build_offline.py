@@ -29,6 +29,17 @@ cdn = '<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.m
 assert cdn in out, "three.js script tag not found"
 out = out.replace(cdn, "<script>\n" + three + "\n</script>")
 
+# felt puppets: inline the builder, the cast and the fibre textures (file:// pages can't load textures from disk)
+felt = here / "assets" / "felt"
+tex = {f.name: "data:image/jpeg;base64," + base64.b64encode(f.read_bytes()).decode() for f in sorted(felt.glob("*.jpg"))}
+import json
+for js in ["puppet.js", "cast.js"]:
+    tag = f'<script src="js/{js}"></script>'
+    assert tag in out, tag + " not found"
+    code = (here / "js" / js).read_text(encoding="utf-8")
+    pre = "window.PUPPET_TEX=" + json.dumps(tex) + ";\n" if js == "puppet.js" else ""
+    out = out.replace(tag, "<script>\n" + pre + code + "\n</script>")
+
 page = ('<!doctype html>\n<html lang="en-GB">\n<head>\n<meta charset="utf-8">\n'
         '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">\n'
         '</head>\n<body style="margin:0">\n' + out + '\n</body>\n</html>\n')
