@@ -46,6 +46,8 @@ for js in ["puppet.js", "cast.js"]:
 glbs = {f.stem: "data:model/gltf-binary;base64," + base64.b64encode(f.read_bytes()).decode()
         for f in sorted((here / "assets" / "artlist").glob("*.glb")) if f.stem in USED_GLB}
 models_js = "window.GLB_DATA=" + json.dumps(glbs) + ";\n"
+brick = here / "assets" / "brick"
+models_js += "window.TEX_DATA=" + json.dumps({f"assets/brick/{f.name}": "data:image/jpeg;base64," + base64.b64encode(f.read_bytes()).decode() for f in sorted(brick.glob("*.jpg"))}) + ";\n"
 (here / "assets" / "artlist" / "models.js").write_text(models_js, encoding="utf-8")
 for tag, code in [('<script src="vendor/GLTFLoader-r128.js"></script>', (here / "vendor" / "GLTFLoader-r128.js").read_text(encoding="utf-8")),
                   ('<script src="assets/artlist/models.js"></script>', models_js)]:

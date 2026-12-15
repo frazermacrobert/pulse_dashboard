@@ -10,6 +10,7 @@ Assets from [Poly Haven](https://polyhaven.com), all licensed CC0 (public domain
 | Plywood | Texture (1k: normal, roughness, detail from diffuse) | Rob Tuytel | https://polyhaven.com/a/plywood | Wooden walls, desks and counters in the test keyframes |
 | Potted Plant 02 | Model (GLB, 1k textures) | Rico Cilliers | https://polyhaven.com/a/potted_plant_02 | Office plants in the test keyframes |
 | Wet Floor Sign 01 | Model (GLB, 1k textures) | Fran Calvente | https://polyhaven.com/a/WetFloorSign_01 | By the kitchen spill in the test keyframes |
+| Red Brick | Texture (1k diffuse, 512 px normal) | Rob Tuytel | https://polyhaven.com/a/red_brick | The office walls, window wall and meeting-room walls in level 1 (`assets/brick/`) |
 
 The `*_detail_1k.jpg` files are greyscale versions of each texture's diffuse map, re-centred so they add the texture's light and dark detail while our own felt colours show through.
 
