@@ -18,5 +18,9 @@ The `*_detail_1k.jpg` files are greyscale versions of each texture's diffuse map
 | Asset | File | Made with | Where it's used |
 | --- | --- | --- | --- |
 | Memo, sculpted felt puppet | `assets/artlist/memo.glb` | Artlist image-to-3D (Tripo), from scarlettabbott's own Memo turnaround art | The player character in every level |
+| Four-seat desk bank with chairs | `assets/artlist/bank.glb` | Artlist text-to-3D (Tripo) | The four desk banks in level 1 |
+| Yellow felt office chair | `assets/artlist/chair.glb` | Artlist text-to-3D (Tripo) | Your chair at your desk in level 1 |
+| Reception counter | `assets/artlist/reception.glb` | Artlist text-to-3D (Tripo) | Reception in level 1 |
+| Meeting table | `assets/artlist/meeting.glb` | Artlist text-to-3D (Tripo) | Both meeting rooms, and your desk with the jug trimmed off |
 
 Raw downloads are kept out of git. `tools/compact_glb.py` shrinks a raw model for the browser (1024px colour, 512px normal map, matte material).

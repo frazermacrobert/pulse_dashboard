@@ -6,7 +6,7 @@ demo laptop and open index.html in Chrome or Edge.
 """
 import base64, pathlib, re, shutil
 
-USED_GLB = {"memo"}  # Artlist models the game loads
+USED_GLB = {"memo", "bank", "chair", "reception", "meeting"}  # Artlist models the game loads
 
 here = pathlib.Path(__file__).parent
 src = (here / "demo.html").read_text(encoding="utf-8")
