@@ -42,13 +42,15 @@ for js in ["puppet.js", "cast.js"]:
     pre = "window.PUPPET_TEX=" + json.dumps(tex) + ";\n" if js == "puppet.js" else ""
     out = out.replace(tag, "<script>\n" + pre + code + "\n</script>")
 
-# GLTF loader and the Artlist models (base64, because file:// pages can't fetch them)
-tag = '<script src="vendor/GLTFLoader-r128.js"></script>'
-assert tag in out, tag + " not found"
+# Artlist models as a script of data URIs (artifact hosting won't serve .glb, and file:// pages can't fetch them)
 glbs = {f.stem: "data:model/gltf-binary;base64," + base64.b64encode(f.read_bytes()).decode()
-        for f in sorted((here / "assets" / "artlist").glob("*.glb")) if not f.stem.endswith("-raw") and f.stem in USED_GLB}
-out = out.replace(tag, "<script>\nwindow.GLB_DATA=" + json.dumps(glbs) + ";\n"
-                  + (here / "vendor" / "GLTFLoader-r128.js").read_text(encoding="utf-8") + "\n</script>")
+        for f in sorted((here / "assets" / "artlist").glob("*.glb")) if f.stem in USED_GLB}
+models_js = "window.GLB_DATA=" + json.dumps(glbs) + ";\n"
+(here / "assets" / "artlist" / "models.js").write_text(models_js, encoding="utf-8")
+for tag, code in [('<script src="vendor/GLTFLoader-r128.js"></script>', (here / "vendor" / "GLTFLoader-r128.js").read_text(encoding="utf-8")),
+                  ('<script src="assets/artlist/models.js"></script>', models_js)]:
+    assert tag in out, tag + " not found"
+    out = out.replace(tag, "<script>\n" + code + "\n</script>")
 
 page = ('<!doctype html>\n<html lang="en-GB">\n<head>\n<meta charset="utf-8">\n'
         '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">\n'
