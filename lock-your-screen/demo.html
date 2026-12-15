@@ -374,6 +374,7 @@ body.fs .ov,body.fs .layer{font-size:clamp(12px,min(1.5cqw,2.5vh),19px)}
 <div class="foot"><span>Demo: three levels. Best played on a laptop with a keyboard.</span><button id="b-mute">Sound on</button></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="vendor/GLTFLoader-r128.js"></script>
 <script src="js/puppet.js"></script>
 <script src="js/cast.js"></script>
 <script>
@@ -466,6 +467,42 @@ function feltPerson(o){
   g.userData=Object.assign(u,{cup,sand,crisps,fkey:'',open:0,talk:false,ph0:rnd()*2,who:o.who});
   scene.add(g);PUPPETS.push(g);setFace(g,f0);return g;
 }
+/* ---------- Artlist models: swap a felt puppet for a sculpted GLB, keeping its rig ---------- */
+const GLBS={};
+function glbLoad(name){if(!T.GLTFLoader)return null;if(!GLBS[name]){const src=(window.GLB_DATA&&GLB_DATA[name])||('assets/artlist/'+name+'.glb');
+  GLBS[name]=new Promise(res=>new T.GLTFLoader().load(src,g=>{g.scene.traverse(m=>{if(m.isMesh&&m.material){const mt=m.material;['map','normalMap'].forEach(k=>{if(mt[k])mt[k].encoding=T.LinearEncoding});mt.metalness=0;mt.roughness=.92;mt.needsUpdate=true}});res(g.scene)},undefined,e=>{console.warn('model',name,e);res(null)}))}return GLBS[name]}
+// Cut points for a Tripo character (model space: y up from -.5 to .5, faces +x, its left side is +z)
+const RIG={memo:{neck:.115,shoulder:0,hip:-.305,armZ:.205,shoulderZ:.245,handY:-.22,legZ:.2}};
+function upgradeGLB(p,name){const pr=glbLoad(name);if(!pr)return;pr.then(sc=>{if(!sc)return;
+  const u=p.userData,root=p.children[0],P=u.puppet,R=RIG[name];let src=null;sc.traverse(m=>{if(m.isMesh&&!src)src=m});if(!src||!P)return;
+  const keep={pos:p.position.clone(),rot:p.rotation.clone(),sc:p.scale.clone()};p.position.set(0,0,0);p.rotation.set(0,0,0);p.scale.set(1,1,1);p.updateMatrixWorld(true);
+  const box=new T.Box3().setFromObject(root),S=(box.max.y-box.min.y)/1.0;
+  const g=src.geometry,pa=g.attributes.position.array,na=g.attributes.normal.array,ua=g.attributes.uv.array;let ymin=1e9;for(let i=1;i<pa.length;i+=3)ymin=Math.min(ymin,pa[i]);
+  const toRoot=(x,y,z)=>new T.Vector3(-z*S,(y-ymin)*S,x*S);
+  const idx=g.index?g.index.array:null,n=pa.length/3;
+  const nod=new T.Group();P.head.add(nod);
+  // move the rig's joints onto the sculpt, then bind the sculpt to them with soft weights so the coat bends rather than tears
+  const setJoint=(obj,v)=>{obj.parent.updateMatrixWorld(true);obj.position.copy(obj.parent.worldToLocal(root.localToWorld(v.clone())))};
+  const H0=u.handY;setJoint(P.head,toRoot(0,R.neck,0));
+  [0,1].forEach(i=>{setJoint(P.arms[i],toRoot(0,R.shoulder,(i?-1:1)*R.shoulderZ));setJoint(P.legs[i],toRoot(0,R.hip,(i?-1:1)*.08))});
+  pose(p,{});const held=new Set();[u.cup,u.sand,u.crisps].forEach(o=>{if(o)o.traverse(m=>held.add(m))});root.traverse(m=>{if(m.isMesh&&!held.has(m))m.visible=false});
+  const ss=(a,b,x)=>{const t=Math.min(1,Math.max(0,(x-a)/(b-a)));return t*t*(3-2*t)};
+  const P3=new Float32Array(n*3),N3=new Float32Array(n*3),SI=new Uint16Array(n*4),SW=new Float32Array(n*4);
+  for(let i=0;i<n;i++){const x=pa[i*3],y=pa[i*3+1],z=pa[i*3+2],v=toRoot(x,y,z);P3.set([v.x,v.y,v.z],i*3);N3.set([-na[i*3+2],na[i*3+1],na[i*3]],i*3);
+    const az=Math.abs(z),side=z>0?0:1;
+    const wh=ss(R.neck-.025,R.neck+.02,y);
+    const wa=(1-wh)*ss(R.armZ-.03,R.armZ+.015,az)*ss(R.shoulder+.03,R.shoulder-.04,y)*ss(R.hip-.06,R.hip-.02,y);
+    const wl=(1-wh)*(1-wa)*ss(R.hip+.015,R.hip-.03,y)*ss(R.legZ,R.legZ-.03,az);
+    const wb=Math.max(0,1-wh-wa-wl);SI.set([0,1,2+side,4+side],i*4);SW.set([wb,wh,wa,wl],i*4)}
+  const bg=new T.BufferGeometry();bg.setAttribute('position',new T.BufferAttribute(P3,3));bg.setAttribute('normal',new T.BufferAttribute(N3,3));bg.setAttribute('uv',g.attributes.uv);
+  if(idx)bg.setIndex(new T.BufferAttribute(idx,1));bg.setAttribute('skinIndex',new T.BufferAttribute(SI,4));bg.setAttribute('skinWeight',new T.BufferAttribute(SW,4));
+  const mat=src.material;mat.skinning=true;const sk=new T.SkinnedMesh(bg,mat);sk.castShadow=true;sk.receiveShadow=true;sk.frustumCulled=false;root.add(sk);
+  p.updateMatrixWorld(true);sk.bind(new T.Skeleton([P.body,nod,P.arms[0],P.arms[1],P.legs[0],P.legs[1]]),sk.matrixWorld);
+  // things held in the right hand follow the new hand height
+  const hand=toRoot(0,R.handY,0).y-root.worldToLocal(P.arms[1].getWorldPosition(new T.Vector3())).y;
+  [u.cup,u.sand,u.crisps].forEach(o=>{if(o)o.position.y+=hand-H0});u.handY=hand;
+  u.glb=name;u.nod=nod;p.position.copy(keep.pos);p.rotation.copy(keep.rot);p.scale.copy(keep.sc);u.fkey='';
+})}
 function person(o){
   if(o.who&&window.buildPuppet&&window.CAST&&CAST[o.who])return feltPerson(o);
   const g=new T.Group();g.scale.setScalar((o.s||1)*PS);const f0=o.face||{};
@@ -513,7 +550,7 @@ function person(o){
 }
 const MOUTH={flat:.02,smile:.08,smirk:.05,grin:.22,o:.4,talk:.3,wobble:.14};
 function setFace(p,f){const u=p.userData,k=JSON.stringify(f);if(u.fkey===k)return;u.fkey=k;
-  u.open=MOUTH[f.mouth]!=null?MOUTH[f.mouth]:.03;if(u.felt)u.open=.2+u.open*.8;u.talk=f.mouth==='talk';u.jaw.rotation.x=u.open;
+  u.open=MOUTH[f.mouth]!=null?MOUTH[f.mouth]:.03;if(u.felt)u.open=.2+u.open*.8;u.talk=f.mouth==='talk';u.jaw.rotation.x=u.open;if(u.glb){u.nod.rotation.x=-(u.open-.2)*.3;return}
   const lx=f.look?f.look[0]:0,ly=f.look?f.look[1]:0,wide=f.eyes==='wide';
   const LK=u.felt?u.lookK:.045,PZ=u.felt?u.pupilZ:.12,PY=u.felt?-.005:0;u.eyes.forEach(e=>{e.p.position.set(lx*LK,PY-ly*LK,PZ);e.p.scale.set(wide?.75:1,wide?.75:1,.45)});
   const needLids=f.eyes==='shut'||f.eyes==='narrow';
@@ -525,7 +562,7 @@ function setFace(p,f){const u=p.userData,k=JSON.stringify(f);if(u.fkey===k)retur
   if(u.sweat)u.sweat.visible=!!f.sweat;
   if(u.felt){u.brows.forEach((b,i)=>{const s=i?1:-1,r=i?(f.brow2!=null?f.brow2:(f.brow||0)):(f.brow||0),bs=b.userData.base;b.position.y=Math.min(.45,bs.y+r*.045);b.position.z=bs.z-Math.max(0,r)*.012;b.rotation.z=bs.rz+s*(f.tilt||0)*.5});return}
   u.brows.forEach((b,i)=>{const s=i?1:-1;const r=i?(f.brow2!=null?f.brow2:(f.brow||0)):(f.brow||0);const y=Math.min(.47,.42+r*.05),x=s*.13,A=.497,B=.506;const z=A*Math.sqrt(Math.max(.02,1-(x/A)**2-(y/B)**2))*1.08;b.position.set(x,y,z);b.rotation.set(-Math.atan2(y/B,z/A)*.9,0,s*-.12+(f.tilt||0)*s*.5)})}
-function pose(p,o){o=o||{};const u=p.userData;u.arms[0].rotation.set(o.ax0||0,0,o.az0!=null?o.az0:-.12);u.arms[1].rotation.set(o.ax1||0,0,o.az1!=null?o.az1:.12);u.legs[0].rotation.x=o.l0||0;u.legs[1].rotation.x=o.l1||0;u.head.rotation.set(o.hx||0,o.hy||0,o.hz||0)}
+function pose(p,o){o=o||{};const u=p.userData,k=u.glb?.5:1,az0=o.az0!=null?o.az0:-.12,az1=o.az1!=null?o.az1:.12;u.arms[0].rotation.set((o.ax0||0)*k,0,-.12+(az0+.12)*k);u.arms[1].rotation.set((o.ax1||0)*k,0,.12+(az1-.12)*k);u.legs[0].rotation.x=o.l0||0;u.legs[1].rotation.x=o.l1||0;u.head.rotation.set(o.hx||0,o.hy||0,o.hz||0)}
 function walkAnim(p,ph,amt,carry){ph=Math.round(ph/.8)*.8;const s=Math.sin(ph)*amt;pose(p,{ax0:-s*1.1,ax1:carry?-.9:s*1.1,az1:carry?.15:.28,l0:s,l1:-s})}
 function placeP(p,x,y,yaw){p.position.x=x;p.position.z=y;if(yaw!=null)p.rotation.y=yaw}
 
@@ -643,7 +680,7 @@ const splash=new T.Group();scene.add(splash);splash.visible=false;const drops=[]
 const puddleGeo=new T.CircleGeometry(.65,24),puddleMat=new T.MeshStandardMaterial({color:'#7a4a2a',roughness:.15});
 
 /* ---------- cast ---------- */
-const P=person({who:'memo',body:'#ff3d7f',skin:'#f2b48a',hair:'#3a2414',style:'bun',cup:1,sand:1,face:{}});
+const P=person({who:'memo',body:'#ff3d7f',skin:'#f2b48a',hair:'#3a2414',style:'bun',cup:1,sand:1,face:{}});upgradeGLB(P,'memo');
 const G=person({who:'mark',body:'#3b5bff',skin:'#f6c7a1',hair:'#6b4a2b',style:'bald',tie:1,s:1.0,legs:'#2a2a6e',face:{stache:1,brow:.1,mouth:'flat'}});
 const K=person({who:'kev',body:'#3ddc84',skin:'#c98b5e',hair:'#ff7a2f',style:'cap',face:{mouth:'smile',brow:.4,blush:1}});
 const WATCH=person({who:'watcher',body:'#c8102e',skin:'#f2c4a0',hair:'#7a3b1e',style:'long',holly:1,clip:1,face:{eyes:'narrow',mouth:'smirk',blush:1},legs:'#1f6b3a'});
@@ -788,7 +825,7 @@ function camStep(dt){
 }
 let boilK=-1;
 function update(dt){
-  time+=dt;{const bk=Math.floor(time*12);if(bk!==boilK){boilK=bk;Object.values(texCache).forEach(t=>t.offset.set((rnd()-.5)*.012,(rnd()-.5)*.012));PUPPETS.forEach(p=>{const u=p.userData;if(u.talk&&p.visible)u.jaw.rotation.x=(Math.floor(time*6+u.ph0)%2)?u.open+.18:.04})}}camStep(dt);if(costT>0)costT-=dt;if(fxT>=0)stepFx(dt);
+  time+=dt;{const bk=Math.floor(time*12);if(bk!==boilK){boilK=bk;Object.values(texCache).forEach(t=>t.offset.set((rnd()-.5)*.012,(rnd()-.5)*.012));PUPPETS.forEach(p=>{const u=p.userData;if(u.talk&&p.visible)u.jaw.rotation.x=(Math.floor(time*6+u.ph0)%2)?u.open+.18:.04;if(u.glb&&u.talk)u.nod.rotation.x=-(u.jaw.rotation.x-.2)*.3})}}camStep(dt);if(costT>0)costT-=dt;if(fxT>=0)stepFx(dt);
   if(state==='count'){updateKev(dt);if(LEVEL===2)l2Ambient(dt);const prev=Math.ceil(cdT);cdT-=dt;const n=Math.ceil(cdT);if(n!==prev&&n>0)sfx.count();$('cdown').textContent=n>0?n:'Go!';if(cdT<=0){$('cdown').hidden=true;$('cbanner').hidden=true;if(LEVEL===1)startPlay();else if(LEVEL===2)startPlay2();else if(LEVEL===4)startPlay4();else startPlay3()}return}
   if(state==='replay'){replayStep(dt);return}arrow.visible=LEVEL===1&&(state==='brief'||(state==='play'&&elapsed<5));if(shake>0)shake-=dt;if(popT>0)popT-=dt;if(meT>0)meT-=dt;
   // ambient animation

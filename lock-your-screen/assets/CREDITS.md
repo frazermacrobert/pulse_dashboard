@@ -12,3 +12,11 @@ Assets from [Poly Haven](https://polyhaven.com), all licensed CC0 (public domain
 | Wet Floor Sign 01 | Model (GLB, 1k textures) | Fran Calvente | https://polyhaven.com/a/WetFloorSign_01 | By the kitchen spill in the test keyframes |
 
 The `*_detail_1k.jpg` files are greyscale versions of each texture's diffuse map, re-centred so they add the texture's light and dark detail while our own felt colours show through.
+
+## Generated with Artlist
+
+| Asset | File | Made with | Where it's used |
+| --- | --- | --- | --- |
+| Memo, sculpted felt puppet | `assets/artlist/memo.glb` | Artlist image-to-3D (Tripo), from scarlettabbott's own Memo turnaround art | The player character in every level |
+
+Raw downloads are kept out of git. `tools/compact_glb.py` shrinks a raw model for the browser (1024px colour, 512px normal map, matte material).

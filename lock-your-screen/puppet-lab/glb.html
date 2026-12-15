@@ -1,0 +1,25 @@
+<!doctype html><html lang="en-GB"><head><meta charset="utf-8"><title>Model lab</title><style>html,body{margin:0;background:#f6efe6;overflow:hidden}canvas{display:block}</style></head><body>
+<canvas id="c"></canvas>
+<script src="../vendor/three-r128.min.js"></script><script src="../vendor/GLTFLoader-r128.js"></script>
+<script>window.PUPPET_ASSETS="../assets/felt/"</script><script src="../js/puppet.js"></script><script src="../js/cast.js"></script>
+<script>
+// shows generated models next to the hand-built puppets, under the game's own lights
+const T=THREE,Q=new URLSearchParams(location.search),W=+(Q.get('w')||1400),H=+(Q.get('h')||800);
+const r=new T.WebGLRenderer({canvas:document.getElementById('c'),antialias:true});r.setPixelRatio(1);r.setSize(W,H);r.shadowMap.enabled=true;r.shadowMap.type=T.PCFSoftShadowMap;
+const scene=new T.Scene();scene.background=new T.Color('#f6efe6');
+scene.add(new T.HemisphereLight('#fff3e4','#c79f80',.66));scene.add(new T.AmbientLight('#fff8f0',.14));
+const sun=new T.DirectionalLight('#ffe9cc',.68);sun.position.set(-4,9,5);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-5,right:5,top:5,bottom:-2});scene.add(sun);
+const floor=new T.Mesh(new T.PlaneGeometry(30,30),new T.MeshStandardMaterial({color:'#efe4d6',roughness:1}));floor.rotation.x=-Math.PI/2;floor.receiveShadow=true;scene.add(floor);
+const cam=new T.PerspectiveCamera(26,W/H,.05,80);window.ready=false;
+const items=(Q.get('items')||'').split(',').filter(Boolean);let x=-(items.length-1)/2*(+Q.get('gap')||1.6),left=items.length;
+const L=new T.GLTFLoader();const ROOTS=[];
+items.forEach((it,i)=>{const px=x+i*(+Q.get('gap')||1.6);
+  if(it.startsWith('cast:')){const p=buildPuppet(CAST[it.slice(5)]);p.root.scale.setScalar(.8);p.root.position.x=px;scene.add(p.root);p.setMouth(.25);ROOTS.push(p.root);if(--left===0)go();return}
+  const [file,h,ry]=it.split('@');L.load('../assets/artlist/'+file,g=>{const o=g.scene;o.rotation.y=+(ry||0);o.updateMatrixWorld(true);
+    // the game renders in linear colour, so read the model's textures as linear too (matches how our own textures look)
+    o.traverse(m=>{if(m.isMesh){['map','emissiveMap'].forEach(k=>{if(m.material[k])m.material[k].encoding=T.LinearEncoding});m.material.needsUpdate=true}});const b=new T.Box3().setFromObject(o);const s=(+h||1.9)/(b.max.y-b.min.y);o.scale.setScalar(s);
+    const b2=new T.Box3().setFromObject(o);o.position.set(px-(b2.min.x+b2.max.x)/2,-b2.min.y,-(b2.min.z+b2.max.z)/2);o.traverse(m=>{if(m.isMesh){m.castShadow=m.receiveShadow=true}});scene.add(o);const w=new T.Group();scene.remove(o);w.add(o);scene.add(w);ROOTS.push(w);if(--left===0)go()})});
+function go(){setTimeout(()=>window.ready=true,1500)}
+window.view=v=>{ROOTS.forEach(o=>o.rotation.y=v.ry||0);cam.fov=v.fov||26;cam.position.set(...(v.p||[0,1.6,9]));cam.lookAt(...(v.l||[0,1,0]));cam.updateProjectionMatrix();r.render(scene,cam)};
+(function loop(){requestAnimationFrame(loop);r.render(scene,cam)})();window.view({});
+</script></body></html>

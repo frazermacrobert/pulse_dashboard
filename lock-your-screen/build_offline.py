@@ -6,6 +6,8 @@ demo laptop and open index.html in Chrome or Edge.
 """
 import base64, pathlib, re, shutil
 
+USED_GLB = {"memo"}  # Artlist models the game loads
+
 here = pathlib.Path(__file__).parent
 src = (here / "demo.html").read_text(encoding="utf-8")
 three = (here / "vendor" / "three-r128.min.js").read_text(encoding="utf-8")
@@ -39,6 +41,14 @@ for js in ["puppet.js", "cast.js"]:
     code = (here / "js" / js).read_text(encoding="utf-8")
     pre = "window.PUPPET_TEX=" + json.dumps(tex) + ";\n" if js == "puppet.js" else ""
     out = out.replace(tag, "<script>\n" + pre + code + "\n</script>")
+
+# GLTF loader and the Artlist models (base64, because file:// pages can't fetch them)
+tag = '<script src="vendor/GLTFLoader-r128.js"></script>'
+assert tag in out, tag + " not found"
+glbs = {f.stem: "data:model/gltf-binary;base64," + base64.b64encode(f.read_bytes()).decode()
+        for f in sorted((here / "assets" / "artlist").glob("*.glb")) if not f.stem.endswith("-raw") and f.stem in USED_GLB}
+out = out.replace(tag, "<script>\nwindow.GLB_DATA=" + json.dumps(glbs) + ";\n"
+                  + (here / "vendor" / "GLTFLoader-r128.js").read_text(encoding="utf-8") + "\n</script>")
 
 page = ('<!doctype html>\n<html lang="en-GB">\n<head>\n<meta charset="utf-8">\n'
         '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">\n'
