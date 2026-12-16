@@ -22,6 +22,7 @@ body{margin:0;background:var(--bg);background-image:radial-gradient(ellipse at 0
 .ov.clear .card{pointer-events:auto}
 .card{background:var(--paper);color:var(--ink);border:0;border-radius:1.2em;outline:.13em dashed rgba(20,20,20,.25);outline-offset:-.6em;box-shadow:0 .6em 1.6em -.7em rgba(60,30,10,.5);padding:1.3em 1.6em;width:100%;max-width:30em}
 .card p{margin:.4em 0}
+.card h2,.card h3,.card p,.bub,.say,.toggle small{text-wrap:balance}.nb{white-space:nowrap}.keys.lockkeys,.ctl .keys{flex-wrap:nowrap}
 h1,h2,.big{font-family:Verdana,Tahoma,sans-serif;font-weight:700;letter-spacing:-.02em;margin:0;line-height:.98}
 h2{font-size:2.5em}
 .bigt{font:700 4.6em/.95 Verdana,Tahoma,sans-serif}
@@ -85,12 +86,12 @@ h2{font-size:2.5em}
 @keyframes pop{from{transform:scale(.6);opacity:0}to{transform:none;opacity:1}}
 .center{text-align:center}
 #ov-brief{justify-content:flex-start;align-items:flex-end;background:none}
-#ov-brief .card{max-width:27em}
+#ov-brief .card{max-width:32em}
 #ov-brief2{justify-content:flex-start}
 .ctl{display:grid;grid-template-columns:minmax(0,auto) minmax(7.5em,1fr);gap:.6em 1em;align-items:center;margin:.8em 0 .2em;font-size:1em}
 .ctl .keys{gap:.2em}.ctl .kc{font-size:.9em}.ctl .plus{margin:0 .1em}
 #ov-lock{align-items:flex-end;justify-content:flex-start}
-#ov-lock .card{max-width:21em;background:var(--yellow);animation:pop .35s cubic-bezier(.3,1.6,.6,1)}
+#ov-lock .card{max-width:min(34em,100%);width:auto;background:var(--yellow);animation:pop .35s cubic-bezier(.3,1.6,.6,1)}
 #ov-lock .keys{font-size:1.5em;margin-top:.3em}
 .fired{color:var(--pink)}
 .locked{color:var(--ink)}
@@ -259,14 +260,14 @@ body.fs .ov,body.fs .layer{font-size:clamp(12px,min(1.5cqw,2.5vh),19px)}
   <div class="ov" id="ov-brief" hidden>
     <div class="card">
       <h2>Mark's coming!</h2>
-      <p style="font-size:1.1em">Get to your laptop and lock it before he sees.</p>
+      <p style="font-size:1.1em">Get to your laptop and lock it <span class="nb">before he sees.</span></p>
       <div class="ctl">
         <span class="keys k-only"><span class="kc">←</span><span class="kc">↑</span><span class="kc">↓</span><span class="kc">→</span></span><span class="k-only">Move</span>
-        <span class="keys k-only"><span class="kc">Space</span></span><span class="k-only">Run (spills your coffee)</span>
-        <span class="keys lockkeys k-only"></span><span class="k-only">Lock it at your desk</span>
+        <span class="keys k-only"><span class="kc">Space</span></span><span class="k-only">Run <span class="nb">(spills your coffee)</span></span>
+        <span class="keys lockkeys k-only"></span><span class="k-only">Lock it at <span class="nb">your desk</span></span>
         <span class="keys t-only"><span class="kc">Left thumb</span></span><span class="t-only">Drag to move</span>
-        <span class="keys t-only"><span class="kc">Run</span></span><span class="t-only">Hold to run (spills your coffee)</span>
-        <span class="keys t-only"><span class="kc">Side button</span></span><span class="t-only">Lock your phone at your desk</span>
+        <span class="keys t-only"><span class="kc">Run</span></span><span class="t-only">Hold to run <span class="nb">(spills your coffee)</span></span>
+        <span class="keys t-only"><span class="kc">Side button</span></span><span class="t-only">Lock your phone at <span class="nb">your desk</span></span>
       </div>
       <button class="btn" id="b-go">Go!</button>
     </div>
@@ -279,7 +280,7 @@ body.fs .ov,body.fs .layer{font-size:clamp(12px,min(1.5cqw,2.5vh),19px)}
       <div class="ctl">
         <span class="keys k-only"><span class="kc">L</span></span><span class="k-only">Lock as you get up</span>
         <span class="keys t-only"><span class="kc">LOCK</span></span><span class="t-only">Tap the big button as you get up</span>
-        <span class="keys lockkeys k-only"></span><span class="k-only">Last round: the real shortcut</span>
+        <span class="keys lockkeys k-only"></span><span class="k-only">Last round: <span class="nb">the real shortcut</span></span>
       </div>
       <button class="btn" id="b-go4">Go!</button>
     </div>
@@ -287,20 +288,20 @@ body.fs .ov,body.fs .layer{font-size:clamp(12px,min(1.5cqw,2.5vh),19px)}
   <div class="ov" id="ov-brief3" hidden>
     <div class="card">
       <h2 id="b3h">Order up!</h2>
-      <p style="font-size:1.1em">Your client has just walked in. Get back to your laptop in the far corner and lock it before they spot it.</p>
+      <p style="font-size:1.1em">Your client has just walked in. Get back to <span class="nb">your laptop</span> <span class="nb">in the far corner</span> and lock it before they spot it.</p>
       <p class="tdy"><b>Today's café</b> (tap one for details):</p><div id="ev3" class="evlist"></div>
       <div class="ctl">
         <span class="keys k-only"><span class="kc">←</span><span class="kc">↑</span><span class="kc">↓</span><span class="kc">→</span></span><span class="k-only">Move</span>
-        <span class="keys k-only"><span class="kc">Space</span></span><span class="k-only">Run (spills your coffee)</span>
+        <span class="keys k-only"><span class="kc">Space</span></span><span class="k-only">Run <span class="nb">(spills your coffee)</span></span>
         <span class="keys t-only"><span class="kc">Left thumb</span></span><span class="t-only">Drag to move</span>
-        <span class="keys t-only"><span class="kc">Run</span></span><span class="t-only">Hold to run (spills your coffee)</span>
+        <span class="keys t-only"><span class="kc">Run</span></span><span class="t-only">Hold to run <span class="nb">(spills your coffee)</span></span>
       </div>
       <p class="tdy">The pink cone is where the client is looking. If it reaches your open laptop, you are done.</p>
       <div class="row gorow"><button class="btn" id="b-go3">Go!</button><button class="btn teal mini" id="b-rush">Rush hour</button></div>
     </div>
   </div>
   <div class="ov" id="ov-first" hidden><div class="card center" style="max-width:26em"><h2>First time playing<span style="color:var(--pink)">?</span></h2>
-    <p style="font-size:1.1em">We can show a quick how-to before each level. You can change this in Settings.</p>
+    <p style="font-size:1.1em">We can show a quick how-to <span class="nb">before each level.</span> You can change this in Settings.</p>
     <div class="row" style="justify-content:center;margin-top:.6em"><button class="btn" id="b-first-y">Yes, show me</button><button class="btn ghost" id="b-first-n">No, skip it</button></div></div></div>
   <div class="ov" id="ov-howto" hidden><div class="card"><div id="howto-body"></div><button class="btn" id="b-howto-back">Back</button></div></div>
   <div class="ov clear" id="ov-lock" hidden>
@@ -340,7 +341,7 @@ body.fs .ov,body.fs .layer{font-size:clamp(12px,min(1.5cqw,2.5vh),19px)}
   <div class="ov" id="ov-brief2" hidden>
     <div class="card">
       <h2>Someone's at your desk!</h2>
-      <p style="font-size:1.1em">Run back to the office and lock it before the download finishes.</p>
+      <p style="font-size:1.1em">Run back to the office and <span class="nb">lock it</span> before the download finishes.</p>
       <div class="ctl">
         <span class="keys k-only"><span class="kc">←</span><span class="kc">→</span></span><span class="k-only">Change lane</span>
         <span class="keys k-only"><span class="kc">↑</span><span class="kc">Space</span></span><span class="k-only">Jump</span>
@@ -365,7 +366,7 @@ body.fs .ov,body.fs .layer{font-size:clamp(12px,min(1.5cqw,2.5vh),19px)}
   <div class="ov" id="ov-settings" hidden><div class="card" style="max-width:24em"><h2>Settings</h2>
     <div class="set"><b>Sound effects</b><div class="lv" id="lv-sfx" role="group" aria-label="Sound effects level"></div></div>
     <div class="set"><b>Music</b><div class="lv" id="lv-mus" role="group" aria-label="Music level"></div></div>
-    <div class="toggle"><button id="b-instr" aria-pressed="false">Off</button><div><b>Instructions</b><small>Show the how-to card before each level.</small></div></div>
+    <div class="toggle"><button id="b-instr" aria-pressed="false">Off</button><div><b>Instructions</b><small>Show the how-to card <span class="nb">before each level.</span></small></div></div>
     <div class="toggle"><button id="b-pres" aria-pressed="false">Off</button><div><b>Presenter mode</b><small>Press L at the desk to lock the game without locking this computer.</small></div></div>
     <button class="btn" id="b-back">Back</button></div></div>
   <div id="touch" hidden><div id="swipe" hidden></div><div id="joyzone"><div id="joy"><div id="knob"></div></div></div><button id="t-run">Run</button></div>
@@ -501,7 +502,7 @@ function upgradeGLB(p,name){const pr=glbLoad(name);if(!pr)return;pr.then(sc=>{if
   for(let i=0;i<n;i++){const x=pa[i*3],y=pa[i*3+1],z=pa[i*3+2],v=toRoot(x,y,z);P3.set([v.x,v.y,v.z],i*3);N3.set([-na[i*3+2],na[i*3+1],na[i*3]],i*3);
     const az=Math.abs(z),side=z>0?0:1;
     const wh=ss(R.neck-.025,R.neck+.02,y);
-    const wa=(1-wh)*ss(R.armZ-.03,R.armZ+.015,az)*ss(R.shoulder+.03,R.shoulder-.04,y)*ss(R.hip-.06,R.hip-.02,y);
+    const aZ=R.armZ+.035*ss(-.15,-.24,y),wa=(1-wh)*ss(aZ-.03,aZ+.015,az)*ss(R.shoulder+.03,R.shoulder-.04,y)*ss(R.hip-.06,R.hip-.02,y);
     const wl=(1-wh)*(1-wa)*ss(R.hip+.015,R.hip-.03,y)*ss(R.legZ,R.legZ-.03,az);
     const wb=Math.max(0,1-wh-wa-wl);SI.set([0,1,2+side,4+side],i*4);SW.set([wb,wh,wa,wl],i*4)}
   const bg=new T.BufferGeometry();bg.setAttribute('position',new T.BufferAttribute(P3,3));bg.setAttribute('normal',new T.BufferAttribute(N3,3));bg.setAttribute('uv',g.attributes.uv);
@@ -580,7 +581,7 @@ function setFace(p,f){const u=p.userData,k=JSON.stringify(f);if(u.fkey===k)retur
   if(u.sweat)u.sweat.visible=!!f.sweat;
   if(u.felt){u.brows.forEach((b,i)=>{const s=i?1:-1,r=i?(f.brow2!=null?f.brow2:(f.brow||0)):(f.brow||0),bs=b.userData.base;b.position.y=Math.min(.45,bs.y+r*.045);b.position.z=bs.z-Math.max(0,r)*.012;b.rotation.z=bs.rz+s*(f.tilt||0)*.5});return}
   u.brows.forEach((b,i)=>{const s=i?1:-1;const r=i?(f.brow2!=null?f.brow2:(f.brow||0)):(f.brow||0);const y=Math.min(.47,.42+r*.05),x=s*.13,A=.497,B=.506;const z=A*Math.sqrt(Math.max(.02,1-(x/A)**2-(y/B)**2))*1.08;b.position.set(x,y,z);b.rotation.set(-Math.atan2(y/B,z/A)*.9,0,s*-.12+(f.tilt||0)*s*.5)})}
-function pose(p,o){o=o||{};const u=p.userData,k=u.glb?.5:1,az0=o.az0!=null?o.az0:-.12,az1=o.az1!=null?o.az1:.12;u.arms[0].rotation.set((o.ax0||0)*k,0,-.12+(az0+.12)*k);u.arms[1].rotation.set((o.ax1||0)*k,0,.12+(az1-.12)*k);u.legs[0].rotation.x=o.l0||0;u.legs[1].rotation.x=o.l1||0;u.head.rotation.set(o.hx||0,o.hy||0,o.hz||0)}
+function pose(p,o){o=o||{};const u=p.userData,k=u.armK||(u.glb?.5:1),az0=o.az0!=null?o.az0:-.12,az1=o.az1!=null?o.az1:.12;u.arms[0].rotation.set((o.ax0||0)*k,0,-.12+(az0+.12)*k);u.arms[1].rotation.set((o.ax1||0)*k,0,.12+(az1-.12)*k);u.legs[0].rotation.x=o.l0||0;u.legs[1].rotation.x=o.l1||0;u.head.rotation.set(o.hx||0,o.hy||0,o.hz||0)}
 function walkAnim(p,ph,amt,carry){ph=Math.round(ph/.8)*.8;const s=Math.sin(ph)*amt;pose(p,{ax0:-s*1.1,ax1:carry?-.9:s*1.1,az1:carry?.15:.28,l0:s,l1:-s})}
 function placeP(p,x,y,yaw){p.position.x=x;p.position.z=y;if(yaw!=null)p.rotation.y=yaw}
 
@@ -920,7 +921,23 @@ function frame(now){let dt=Math.min(.05,(now-last)/1000);last=now;if(slowmo)dt*=
   musicStep(Math.min(.05,(now-last+0)/1000)||dt);soundStep(Math.min(.05,dt));if(state!=='paused')update(dt);else{camStep(dt)}syncCast();placeCam();if(LEVEL===2)l2Camera(Math.min(.05,dt));
   if(shake>0&&!usePersp){cam.position.x+=(Math.random()-.5)*.25;cam.position.z+=(Math.random()-.5)*.25;cam.updateMatrixWorld()}
   if(PEEK){pcam.fov=PEEK.fov||30;pcam.updateProjectionMatrix();pcam.position.set(...PEEK.p);pcam.lookAt(...PEEK.l);pcam.updateMatrixWorld()}
-  renderer.render(scene,usePersp||PEEK?pcam:cam);if(LEVEL===2)renderPip();overlays();requestAnimationFrame(frame)}
+  renderer.render(scene,usePersp||PEEK?pcam:cam);if(state==='title'&&!PEEK)titleDance(now/1000,dt);else if(TD)TD.fade=0;if(LEVEL===2)renderPip();overlays();requestAnimationFrame(frame)}
+
+/* ---------- title: a big Memo dancing on the right while the office sits dimmed behind the menu ---------- */
+let TD=null;
+function titleDance(t,dt){if(AR<1.15)return;
+  if(!TD){const sc=new T.Scene();sc.add(new T.HemisphereLight('#fff3e4','#c79f80',.8));sc.add(new T.AmbientLight('#fff8f0',.2));const dl=new T.DirectionalLight('#ffe9cc',.8);dl.position.set(-3,6,6);sc.add(dl);
+    const m=person({who:'memo',body:'#ff3d7f',skin:'#f2b48a',hair:'#3a2414',style:'bun',face:{mouth:'smile',brow:.3}});scene.remove(m);sc.add(m);m.userData.armK=1;upgradeGLB(m,'memo');
+    const dimS=new T.Scene();dimS.add(new T.Mesh(new T.PlaneGeometry(2,2),new T.MeshBasicMaterial({color:'#2a1408',transparent:true,opacity:.4,depthTest:false,depthWrite:false})));
+    TD={sc,m,dimS,oc:new T.OrthographicCamera(-1,1,1,-1,0,1),cam:new T.PerspectiveCamera(24,1,.1,60),fade:0}}
+  TD.fade=Math.min(1,TD.fade+dt*2.5);TD.dimS.children[0].material.opacity=.4*TD.fade;
+  // dance: a beat every half second, alternating disco points, bounce, sway and a little hip twist
+  const m=TD.m,b=t*2*Math.PI,beat=Math.floor(t*2)%2,s=Math.sin(b),bob=Math.abs(Math.sin(b));
+  const pump=.55*s,ph=t*2%8,spin=ph>7?(ph-7)*Math.PI*2:0;
+  pose(m,{ax0:-pump,ax1:pump,az0:-.18-.08*bob,az1:.18+.08*bob,l0:-.22*Math.max(0,s),l1:.22*Math.min(0,s),hx:-.06+.12*bob,hz:.1*s});
+  m.position.set(0,.14*bob+(spin?.25*Math.sin(spin/2):0),0);m.rotation.set(0,.4*Math.sin(b/2)-.12+spin,.07*s);
+  const c=TD.cam,ar=AR;c.aspect=ar;c.position.set(0,1.25,6.4);c.lookAt(0,1.0,0);c.setViewOffset(1000*ar,1000,-1000*ar*.25,0,1000*ar,1000);c.updateProjectionMatrix();
+  renderer.autoClear=false;renderer.render(TD.dimS,TD.oc);if(TD.fade>.6){renderer.clearDepth();renderer.render(TD.sc,c)}renderer.autoClear=true}
 
 /* ---------- UI flow ---------- */
 const OVS=['ov-quit','ov-title','ov-phone','ov-brief','ov-lock','ov-fail','ov-win','ov-pause','ov-settings','ov-phone2','ov-brief2','ov-door','ov-gate','ov-tail','ov-brief3','ov-first','ov-howto','ov-brief4'];
