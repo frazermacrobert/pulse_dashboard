@@ -924,8 +924,8 @@ function frame(now){let dt=Math.min(.05,(now-last)/1000);last=now;if(slowmo)dt*=
   renderer.render(scene,usePersp||PEEK?pcam:cam);if(state==='title'&&!PEEK)titleDance(now/1000,dt);else if(TD)TD.fade=0;if(LEVEL===2)renderPip();overlays();requestAnimationFrame(frame)}
 
 /* ---------- title: a big Memo dancing on the right while the office sits dimmed behind the menu ---------- */
-let TD=null;
-function titleDance(t,dt){if(AR<1.15)return;
+let TD=null,REEL=false;
+function titleDance(t,dt){if(AR<1.15&&!REEL)return;
   if(!TD){const sc=new T.Scene();sc.add(new T.HemisphereLight('#fff3e4','#c79f80',.8));sc.add(new T.AmbientLight('#fff8f0',.2));const dl=new T.DirectionalLight('#ffe9cc',.8);dl.position.set(-3,6,6);sc.add(dl);
     const m=person({who:'memo',body:'#ff3d7f',skin:'#f2b48a',hair:'#3a2414',style:'bun',face:{mouth:'smile',brow:.3}});scene.remove(m);sc.add(m);m.userData.armK=1;upgradeGLB(m,'memo');
     const dimS=new T.Scene();dimS.add(new T.Mesh(new T.PlaneGeometry(2,2),new T.MeshBasicMaterial({color:'#2a1408',transparent:true,opacity:.4,depthTest:false,depthWrite:false})));
@@ -936,7 +936,7 @@ function titleDance(t,dt){if(AR<1.15)return;
   const pump=.55*s,ph=t*2%8,spin=ph>7?(ph-7)*Math.PI*2:0;
   pose(m,{ax0:-pump,ax1:pump,az0:-.18-.08*bob,az1:.18+.08*bob,l0:-.22*Math.max(0,s),l1:.22*Math.min(0,s),hx:-.06+.12*bob,hz:.1*s});
   m.position.set(0,.14*bob+(spin?.25*Math.sin(spin/2):0),0);m.rotation.set(0,.4*Math.sin(b/2)-.12+spin,.07*s);
-  const c=TD.cam,ar=AR;c.aspect=ar;c.position.set(0,1.25,6.4);c.lookAt(0,1.0,0);c.setViewOffset(1000*ar,1000,-1000*ar*.25,0,1000*ar,1000);c.updateProjectionMatrix();
+  const c=TD.cam,ar=AR;c.aspect=ar;if(REEL){c.position.set(0,1.05,8.2);c.lookAt(0,.9,0);c.clearViewOffset()}else{c.position.set(0,1.25,6.4);c.lookAt(0,1.0,0);c.setViewOffset(1000*ar,1000,-1000*ar*.25,0,1000*ar,1000)}c.updateProjectionMatrix();
   renderer.autoClear=false;renderer.render(TD.dimS,TD.oc);if(TD.fade>.6){renderer.clearDepth();renderer.render(TD.sc,c)}renderer.autoClear=true}
 
 /* ---------- UI flow ---------- */
@@ -1652,7 +1652,8 @@ function toggleFS(){try{if(fsEl()){(document.exitFullscreen||document.webkitExit
 $('b-fs').onclick=toggleFS;$('b-fs2').onclick=toggleFS;fsLabel();
 
 /* ---------- boot ---------- */
-var PEEK=null;window.__lys={peek:c=>{PEEK=c},info:()=>({calls:renderer.info.render.calls,tris:renderer.info.render.triangles,geos:renderer.info.memory.geometries,tex:renderer.info.memory.textures}),l2:()=>({sub:l2.sub,lane:l2.lane,dl:l2.dl,py:l2.py,phase:l2.phase,obs:OBS2.map(o=>({k:o.kind,x:o.x,z:o.z,hx:o.hx,hz:o.hz,j:o.jump,hit:o.hit}))}),l3:()=>c3&&{mine:c3.mine,lap:c3.lap,path:c3.you.pts,seenT:c3.seen.t,youT:c3.youT,len:c3.you.len,cards:c3.cards.map(c=>c.k),CX,CZ,pl:[pl.x-CX,pl.y-CZ],state,el:elapsed,chat:!!chat,slip:pl.slip,spill:pl.spill,spilled:l3.spilled,ev:Object.keys(l3.ev),dog:l3.ev&&l3.ev.dog?[l3.ev.dog.x-CX,l3.ev.dog.y-CZ]:null,streak,medal:$('win-medal').textContent,stat:$('win-stat').textContent},l4:()=>({...d4,evs:undefined,state,cam:CAM4}),setCam4:c=>{Object.assign(CAM4,c);pcam.fov=CAM4.fov;pcam.updateProjectionMatrix();pcam.position.set(...CAM4.p);pcam.lookAt(...CAM4.l);pcam.updateMatrixWorld()},tracks:()=>Object.fromEntries(Object.entries(TRACKS).map(([k,t])=>[k,{paused:t.a.paused,vol:+t.a.volume.toFixed(2),target:+t.target.toFixed(2),err:t.a.error&&t.a.error.code}])),get:()=>({kev:kev?[kev.x,kev.y]:null,music:wantTrack,state,x:pl.x,y:pl.y,g:gDist/GARY_LEN,t:elapsed,spill:pl.spill,chat:!!chat})};
+var PEEK=null;window.__lys={peek:c=>{PEEK=c},info:()=>({calls:renderer.info.render.calls,tris:renderer.info.render.triangles,geos:renderer.info.memory.geometries,tex:renderer.info.memory.textures}),l2:()=>({sub:l2.sub,lane:l2.lane,dl:l2.dl,py:l2.py,phase:l2.phase,obs:OBS2.map(o=>({k:o.kind,x:o.x,z:o.z,hx:o.hx,hz:o.hz,j:o.jump,hit:o.hit}))}),l3:()=>c3&&{mine:c3.mine,lap:c3.lap,path:c3.you.pts,seenT:c3.seen.t,youT:c3.youT,len:c3.you.len,cards:c3.cards.map(c=>c.k),CX,CZ,pl:[pl.x-CX,pl.y-CZ],state,el:elapsed,chat:!!chat,slip:pl.slip,spill:pl.spill,spilled:l3.spilled,ev:Object.keys(l3.ev),dog:l3.ev&&l3.ev.dog?[l3.ev.dog.x-CX,l3.ev.dog.y-CZ]:null,streak,medal:$('win-medal').textContent,stat:$('win-stat').textContent},l4:()=>({...d4,evs:undefined,state,cam:CAM4}),setCam4:c=>{Object.assign(CAM4,c);pcam.fov=CAM4.fov;pcam.updateProjectionMatrix();pcam.position.set(...CAM4.p);pcam.lookAt(...CAM4.l);pcam.updateMatrixWorld()},tracks:()=>Object.fromEntries(Object.entries(TRACKS).map(([k,t])=>[k,{paused:t.a.paused,vol:+t.a.volume.toFixed(2),target:+t.target.toFixed(2),err:t.a.error&&t.a.error.code}])),reel:{tp:(x,y)=>{pl.x=x;pl.y=y},kev:(s,d)=>{kev.s=s;kev.dir=d;kevCool=0},calm:()=>{chat=null;kevCool=99;$('b-mash').hidden=true},portrait:v=>{REEL=!!v}},
+get:()=>({kev:kev?[kev.x,kev.y]:null,music:wantTrack,state,x:pl.x,y:pl.y,g:gDist/GARY_LEN,t:elapsed,spill:pl.spill,chat:!!chat})};
 function start(){resize();$('loading').hidden=true;requestAnimationFrame(frame)}
 window.claude?.hot?.snapshot?.(()=>({mac:isMac,muted}));
 const go=()=>{if(window.claude?.hot?.ready)window.claude.hot.ready(d=>{if(d&&typeof d.mac==='boolean')setOS(d.mac);start()});else start()};
